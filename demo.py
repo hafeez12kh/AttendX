@@ -1,40 +1,58 @@
-"""Run AttendX as a public demo: every function works, with made-up students.
+"""Run AttendX on a web host, such as Render's free plan.
 
-Try it locally:   flask --app demo run
-On a web host:    gunicorn demo:application --workers 1 --threads 4
+    gunicorn demo:application --workers 1 --threads 4
 
-The demo has its own SQLite database, instance/demo.db. It never uses .env or your
-real database. The data is rebuilt when the demo starts and after 15 quiet minutes.
+The site has its own SQLite database, instance/demo.db. It never uses .env or your real
+database. The data is rebuilt when the site starts and after 15 quiet minutes. It comes
+from a private data file if there is one, and is made up otherwise.
+
+Set the passwords as environment variables on the web host. A login whose password is
+not set can't be used:
+
+    HOD_PASSWORD            the HOD login
+    ADMIN_ACTION_PASSWORD   the HOD's admin actions, such as importing students
+    TEACHER_PASSWORD        the made-up teacher, "teacher"
+    STUDENT_PASSWORD        the made-up students, "DEMO001" to "DEMO012"
+
 Use one worker process, because each process rebuilds the database when it starts.
 """
 import hashlib
+import json
 import os
 import random
-import re
 import secrets
 import threading
 import time
-from datetime import datetime, time as clock, timedelta
+from datetime import date, datetime, time as clock, timedelta
 
-from flask import Response, g, request, session
+from flask import request, session
 
 FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "instance")
 os.makedirs(FOLDER, exist_ok=True)
 
-HOD_PASSWORD = "demo-hod"
-TEACHER_PASSWORD = "demo-teacher"
-STUDENT_PASSWORD = "demo-student"
-ADMIN_ACTION_PASSWORD = "demo-admin"
+# Render puts a secret file with this name here.
+DATA_FILE = os.environ.get("DATA_FILE", "/etc/secrets/attendx-data.json")
 
 RESET_WHEN_QUIET_FOR = 15 * 60  # seconds
 RESET_AT_LEAST_EVERY = 6 * 60 * 60
 
-# Set these before importing the app, so that a real .env is never used.
+
+def password(name):
+    """Return the password set on the web host, or one that nobody knows."""
+    return os.environ.get(name, "").strip() or secrets.token_urlsafe(32)
+
+
+HOD_PASSWORD = password("HOD_PASSWORD")
+ADMIN_ACTION_PASSWORD = password("ADMIN_ACTION_PASSWORD")
+TEACHER_PASSWORD = password("TEACHER_PASSWORD")
+STUDENT_PASSWORD = password("STUDENT_PASSWORD")
+
+# Read the passwords above and set these before importing the app, so that a real .env is never used.
 os.environ.update({
     "SECRET_KEY": secrets.token_hex(32),
     "DATABASE_URL": "sqlite:///" + os.path.join(FOLDER, "demo.db").replace("\\", "/"),
-    "MAIL_USERNAME": "demo@example.com",
-    "MAIL_PASSWORD": "not-used",
+    "MAIL_USERNAME": "",  # Free web hosts block email, so password reset by email is off.
+    "MAIL_PASSWORD": "",
 })
 if hasattr(time, "tzset"):  # Web hosts usually run on UTC. Windows keeps its own time zone.
     os.environ["TZ"] = "Asia/Kolkata"
@@ -45,12 +63,29 @@ from app import (  # noqa: E402
     Attendance, AttendanceSession, Class, Program, ProxyAttempt, SessionDevice, Student, User, app, db,
 )
 
-app.config["DEMO"] = True
 app.config["MAX_CONTENT_LENGTH"] = 20 * 1024  # Enough for a class list, and quick to import.
 attendx.load_secure_users = lambda: {"admin_action_password": ADMIN_ACTION_PASSWORD}
 
 
-def add_demo_data():
+def load_data_file():
+    """Add the rows in the private data file, which has a list of rows for each table."""
+    with open(DATA_FILE, encoding="utf-8") as file:
+        data = json.load(file)
+    for table in db.metadata.sorted_tables:
+        rows = data.get(table.name, [])
+        for column in table.columns:
+            kind = column.type.python_type
+            if kind in (date, clock, datetime):
+                for row in rows:
+                    row[column.name] = row[column.name] and kind.fromisoformat(row[column.name])
+        if rows:
+            db.session.execute(table.insert(), rows)
+    for hod in User.query.filter_by(role="hod"):
+        hod.set_password(HOD_PASSWORD)
+    db.session.commit()
+
+
+def add_made_up_data():
     """Add one program, two subjects, a teacher, twelve students and three weeks of classes."""
     rng = random.Random(7)
 
@@ -108,19 +143,22 @@ def add_demo_data():
 
 
 def reset_demo():
-    """Delete everything in the demo database and add the made-up data again."""
+    """Delete everything in the site's database and add the starting data again."""
     with app.app_context():
         db.session.remove()
         db.drop_all()
         db.create_all()
-        add_demo_data()
+        if os.path.exists(DATA_FILE):
+            load_data_file()
+        else:
+            add_made_up_data()
         db.engine.dispose()  # A web server may start its worker after this.
 
 
 class DemoRequests:
     """Prepare each request before AttendX sees it.
 
-    A web host has no classroom Wi-Fi, so the network check can't work in the demo.
+    A web host has no classroom Wi-Fi, so the network check can't work there.
     Each visitor gets a stand-in address on one pretend network instead. The device
     check still works, and AttendX does not store visitors' real addresses.
     """
@@ -152,59 +190,13 @@ class DemoRequests:
 
 
 @app.before_request
-def keep_shared_logins_working():
-    """Visitors can change any password except the three shown on the login page."""
-    if request.method != "POST":
-        return None
-    if request.path == "/change-password":
-        shared = session.get("username") in ("hod", "teacher")
-        if session.get("role") == "student":
-            student = db.session.get(Student, session.get("student_id"))
-            shared = student is not None and student.roll == "DEMO001"
-    elif request.path == "/student/forgot_password":
-        shared = request.form.get("roll") == "DEMO001"
-    else:
-        return None
-    if shared:
+def keep_hod_password():
+    """The HOD password comes from the web host, so a change made here would not last."""
+    if request.method == "POST" and request.path == "/change-password" and session.get("role") == "hod":
         return attendx.render_message(
-            "This login is shared by everyone who tries the demo, so its password stays the same. "
-            f"To try this, use DEMO002 with the password {STUDENT_PASSWORD}."
+            "On this site, the HOD password is the HOD_PASSWORD setting on the web host. Change it there."
         )
     return None
-
-
-# Free web hosts block email, so show the password-reset email on the page instead.
-def keep_email(message):
-    g.demo_email = message.body
-
-
-attendx.mail.send = keep_email
-forgot_password = app.view_functions["forgot_password"]
-
-
-def forgot_password_in_demo():
-    page = forgot_password()
-    if "demo_email" not in g:
-        return page
-    link = re.search(r"/student/reset/\S+", g.demo_email).group()
-    return attendx.render_message(
-        "AttendX would now email this student a reset link that lasts 15 minutes. "
-        f'The demo shows it here instead: <a href="{link}">open the reset link</a>.'
-    )
-
-
-app.view_functions["forgot_password"] = forgot_password_in_demo
-
-
-@app.route("/demo/students.csv")
-def sample_students():
-    rows = ["name,roll,password,email,program_code"] + [
-        f"New Student {n},DEMO10{n},{STUDENT_PASSWORD},new{n}@example.com,DEMO" for n in (1, 2, 3)
-    ]
-    return Response(
-        "\n".join(rows) + "\n", mimetype="text/csv",
-        headers={"Content-Disposition": "attachment; filename=demo_students.csv"},
-    )
 
 
 reset_demo()

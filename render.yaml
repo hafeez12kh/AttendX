@@ -1,4 +1,4 @@
-# Runs the AttendX demo on Render's free plan. See "Host an online demo" in README.md.
+# Runs AttendX on Render's free plan. See "Host it online" in README.md.
 services:
   - type: web
     name: attendx
@@ -10,3 +10,8 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.14.4
+      # Set these two in Render's Environment page. Never write them here.
+      - key: HOD_PASSWORD
+        sync: false
+      - key: ADMIN_ACTION_PASSWORD
+        sync: false

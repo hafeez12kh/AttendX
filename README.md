@@ -65,21 +65,19 @@ Password-reset emails need a Gmail address and app password in `.env`. Without t
 
 To try the student import, add a program with the code `DEMO`, then upload `sample_students.csv`. Its students are made up. Importing a student again updates their details but keeps their password.
 
-## Host an online demo
+## Host it online
 
-`demo.py` runs the full AttendX app with made-up students in its own SQLite database. Visitors can try every role. The data is rebuilt after 15 quiet minutes, and the demo never uses your `.env` or real data. To try it on your computer:
+`demo.py` runs the full app on a web host with its own SQLite database. It never uses your `.env` or your real database. To host it on Render's free plan:
 
-```bash
-flask --app demo run
-```
+1. Create a Blueprint from this repository. `render.yaml` has the settings.
+2. In the service's **Environment** page, set `HOD_PASSWORD` and `ADMIN_ACTION_PASSWORD`. Until you do, nobody can sign in as `hod`.
+3. The site starts with made-up students. To let people sign in as `teacher` or `DEMO001`, also set `TEACHER_PASSWORD` and `STUDENT_PASSWORD`.
 
-To host it on Render's free plan, create a Blueprint from this repository. `render.yaml` has all the settings. A free service sleeps when nobody visits, so the first page can take a minute or more to open.
+The hosted site differs from a normal installation in three ways:
 
-The demo differs from a normal installation in three ways:
-
-- It can't check the classroom Wi-Fi, so visitors can mark attendance from anywhere. Don't use it for real classes.
-- It shows password-reset emails on the page instead of sending them.
-- The three logins on the login page keep their passwords.
+- It rebuilds its data after 15 quiet minutes and whenever it restarts, so changes don't last. A free service also sleeps when nobody visits, so the first page can take a minute or more to open.
+- It can't check the classroom Wi-Fi, so students can mark attendance from anywhere. Don't use it for real classes.
+- It can't send password-reset emails.
 
 ## Credits
 

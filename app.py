@@ -1691,39 +1691,6 @@ def mark_attendance():
 
 
 # =========================
-# RESET A STUDENT'S PASSWORD (HOD ONLY)
-# =========================
-@app.route("/student_reset_password", methods=["GET", "POST"])
-def student_reset_password():
-
-    if session.get("role") != "hod":
-        return redirect("/")
-
-    if request.method == "POST":
-        roll = request.form.get("roll", "").strip()
-        new_password = request.form.get("new_password", "")
-        confirm_password = request.form.get("confirm_password", "")
-
-        student = Student.query.filter_by(roll=roll).first()
-
-        if not student:
-            return render_message("Invalid roll number")
-
-        if len(new_password) < 6:
-            return render_message("Password must be at least 6 characters")
-
-        if new_password != confirm_password:
-            return render_message("New passwords do not match")
-
-        student.set_password(new_password)
-        db.session.commit()
-
-        return render_message("Password changed. Give the student their new password.")
-
-    return render_template("student_reset_password.html")
-
-
-# =========================
 # IMPORT STUDENTS (CSV)
 # =========================
 @app.route("/import", methods=["GET", "POST"])
@@ -1818,7 +1785,7 @@ def import_students():
 
                         existing_student.email = email
 
-                        existing_student.set_password(password)
+                        # Keep the student's own password. Only they can change it.
 
                         updated += 1
                         continue
@@ -2102,7 +2069,7 @@ def forgot_password():
 
         if not app.config["MAIL_USERNAME"] or not app.config["MAIL_PASSWORD"]:
             return render_message(
-                "Password reset by email is not set up. Please ask your HOD to reset your password."
+                "Password reset by email is not set up yet. Please contact your department."
             )
 
         sent_message = "If that account has an email address, a reset link has been sent."
@@ -2135,7 +2102,7 @@ This link expires in 15 minutes.
         except Exception as e:
             app.logger.error(f"Password reset email failed: {e}")
             return render_message(
-                "The email could not be sent. Please ask your HOD to reset your password."
+                "The email could not be sent. Please try again later."
             )
 
         return render_message(sent_message)

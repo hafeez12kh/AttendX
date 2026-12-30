@@ -13,9 +13,10 @@ A web-based attendance system for university departments. Teachers start a timed
 - Each device can mark attendance for only one student per session, and further attempts are logged
 
 **Roles**
-- Head of department (HOD): manages teachers, programs, subjects and student imports, and resets student passwords
+- Head of department (HOD): manages teachers, programs, subjects and student imports
 - Teacher: runs sessions, edits attendance and exports records
 - Student: sees their own attendance and edits their profile
+- Teachers and students each change only their own password
 
 **Reports**
 - Rule-based scoring that flags unusual patterns, such as several devices or network changes
@@ -60,9 +61,9 @@ Open http://localhost:5000 and sign in as `hod` with the `HOD_INITIAL_PASSWORD` 
 
 Phones must be on the same network as the computer running AttendX. On Windows, allow Python through the firewall if asked, or phones can't open the QR link.
 
-Password-reset emails need a Gmail address and app password in `.env`. Without them, the HOD resets student passwords from the dashboard.
+Password-reset emails need a Gmail address and app password in `.env`. Without them, a student who forgets their password can't reset it.
 
-To try the student import, add a program with the code `DEMO`, then upload `sample_students.csv`. Its students are made up.
+To try the student import, add a program with the code `DEMO`, then upload `sample_students.csv`. Its students are made up. Importing a student again updates their details but keeps their password.
 
 ## Credits
 

@@ -122,6 +122,23 @@ tolerance = 15
 app.config["PROXY_RETENTION_DAYS"] = 7
 
 # utility functions
+def get_local_ip():
+    """Return this computer's network address, which phones can reach."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("8.8.8.8", 80))
+            return s.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
+
+
+def get_client_ip():
+    """Return the visitor's address. A visitor on this computer gets its network address."""
+    if request.remote_addr in ("127.0.0.1", "::1"):
+        return get_local_ip()
+    return request.remote_addr
+
+
 def generate_captcha():
     a, b = random.randint(1, 9), random.randint(1, 9)
     return f"{a} + {b}", a + b
@@ -1309,6 +1326,9 @@ def hod_dashboard():
 @app.route("/search-student")
 def search_student():
 
+    if session.get("role") not in ["hod", "teacher"]:
+        return jsonify([]), 403
+
     try:
 
         keyword = request.args.get(
@@ -1359,12 +1379,25 @@ def search_student():
                 # =========================
                 # ATTENDANCE %
                 # =========================
-                total_attendance = len(attendances)
+                total_sessions = AttendanceSession.query.join(
+                    Class, AttendanceSession.class_id == Class.id
+                ).filter(
+                    Class.program_id == s.program_id
+                ).count()
 
-                attendance_percent = min(
-                    total_attendance * 5,
-                    100
-                )
+                attended = Attendance.query.join(
+                    AttendanceSession,
+                    Attendance.session_id == AttendanceSession.id
+                ).join(
+                    Class, AttendanceSession.class_id == Class.id
+                ).filter(
+                    Attendance.student_id == s.id,
+                    Class.program_id == s.program_id
+                ).count()
+
+                attendance_percent = round(
+                    attended / total_sessions * 100
+                ) if total_sessions else 0
 
                 result.append({
 
@@ -1389,22 +1422,7 @@ def search_student():
         return jsonify([])
     
 
-@app.route("/check-students")
-def check_students():
-
-    students = Student.query.all()
-
-    data = []
-
-    for s in students:
-
-        data.append({
-            "id": s.id,
-            "roll": s.roll,
-            "class_id": s.class_id
-        })
-
-    return jsonify(data)
+# =========================
 # START ATTENDANCE SESSION
 # =========================
 # =========================
@@ -1446,7 +1464,7 @@ def start_session(class_id):
 
         expires = datetime.now() + timedelta(minutes=TIMEOUT_IN_MINUTES)
 
-        teacher_ip = request.remote_addr
+        teacher_ip = get_client_ip()
 
         new_session = AttendanceSession(
             id=sid,
@@ -1487,7 +1505,7 @@ def mark_page(session_id):
     # =========================
    
 
-    student_ip = request.remote_addr
+    student_ip = get_client_ip()
     teacher_ip = sess.created_ip
 
     if not subnet_within_tolerance(teacher_ip, student_ip):
@@ -1512,7 +1530,7 @@ def mark_page(session_id):
     print("Teacher IP:", teacher_ip)
     print("Student IP:", student_ip)
 
-    student_ip = request.remote_addr
+    student_ip = get_client_ip()
     teacher_ip = sess.created_ip
     if remaining_seconds <= 0:
         return render_message("Session expired")
@@ -1546,7 +1564,7 @@ def mark_attendance():
     roll = request.form.get("roll", "").strip()
     password = request.form.get("password", "")
     session_id = request.form.get("session_id", "")
-    student_ip = request.remote_addr
+    student_ip = get_client_ip()
 
     if request.method == "GET":
         return render_template("mark.html")
@@ -1672,15 +1690,19 @@ def mark_attendance():
     return render_message("Attendance updated successfully", session_id=session_id)
 
 
-# student forget password
-
-
+# =========================
+# RESET A STUDENT'S PASSWORD (HOD ONLY)
+# =========================
 @app.route("/student_reset_password", methods=["GET", "POST"])
 def student_reset_password():
 
+    if session.get("role") != "hod":
+        return redirect("/")
+
     if request.method == "POST":
-        roll = request.form.get("roll")
-        new_password = request.form.get("new_password")
+        roll = request.form.get("roll", "").strip()
+        new_password = request.form.get("new_password", "")
+        confirm_password = request.form.get("confirm_password", "")
 
         student = Student.query.filter_by(roll=roll).first()
 
@@ -1690,10 +1712,13 @@ def student_reset_password():
         if len(new_password) < 6:
             return render_message("Password must be at least 6 characters")
 
+        if new_password != confirm_password:
+            return render_message("New passwords do not match")
+
         student.set_password(new_password)
         db.session.commit()
 
-        return render_message("Password updated successfully. Please login again.")
+        return render_message("Password changed. Give the student their new password.")
 
     return render_template("student_reset_password.html")
 
@@ -2075,11 +2100,17 @@ def forgot_password():
 
     if request.method == "POST":
 
+        if not app.config["MAIL_USERNAME"] or not app.config["MAIL_PASSWORD"]:
+            return render_message(
+                "Password reset by email is not set up. Please ask your HOD to reset your password."
+            )
+
+        sent_message = "If that account has an email address, a reset link has been sent."
         roll = request.form.get("roll")
         student = Student.query.filter_by(roll=roll).first()
 
         if not student or not student.email:
-            return render_message("If account exists, reset link sent.")
+            return render_message(sent_message)
 
         token = serializer.dumps(student.email, salt="password-reset")
 
@@ -2096,12 +2127,18 @@ Click the link below to reset your password:
 
 {reset_url}
 
-This link expires in 10 minutes.
+This link expires in 15 minutes.
 """
 
-        mail.send(msg)
+        try:
+            mail.send(msg)
+        except Exception as e:
+            app.logger.error(f"Password reset email failed: {e}")
+            return render_message(
+                "The email could not be sent. Please ask your HOD to reset your password."
+            )
 
-        return render_message("Reset link sent to your email.")
+        return render_message(sent_message)
 
     return render_template("student_forgot_password.html")
 
@@ -2544,7 +2581,12 @@ from flask import send_file
 
 @app.route("/qr/<session_id>")
 def qr_code(session_id):
-    url = f"http://{request.host}/mark-page/{session_id}"
+    # "localhost" only works on this computer, so give phones the network address.
+    host, _, port = request.host.partition(":")
+    if host in ("localhost", "127.0.0.1"):
+        host = get_local_ip()
+    address = f"{host}:{port}" if port else host
+    url = f"http://{address}/mark-page/{session_id}"
 
     qr = qrcode.QRCode(
         version=2,  # smaller version
@@ -2993,13 +3035,7 @@ import socket
 
 
 def print_startup_banner(port=5000):
-    try:
-        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        s.connect(("8.8.8.8", 80))
-        local_ip = s.getsockname()[0]
-        s.close()
-    except Exception:
-        local_ip = "127.0.0.1"
+    local_ip = get_local_ip()
 
     print(" * Running on all addresses (0.0.0.0)")
     print(f" * Running on http://127.0.0.1:{port}")

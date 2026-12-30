@@ -13,14 +13,14 @@ A web-based attendance system for university departments. Teachers start a timed
 - Each device can mark attendance for only one student per session, and further attempts are logged
 
 **Roles**
-- Head of department (HOD): manages teachers, programs, subjects and student imports
+- Head of department (HOD): manages teachers, programs, subjects and student imports, and resets student passwords
 - Teacher: runs sessions, edits attendance and exports records
 - Student: sees their own attendance and edits their profile
 
 **Reports**
 - Rule-based scoring that flags unusual patterns, such as several devices or network changes
 - Attendance forecasts that mark students as Safe, Warning or At Risk
-- Export by date range, and student import from CSV
+- Export by date range as CSV or PDF, and student import from CSV
 
 ## Tech stack
 
@@ -28,7 +28,7 @@ Python, Flask, SQLAlchemy, MySQL, pandas, HTML, CSS, JavaScript
 
 ## Run it locally
 
-You need Python 3.12.
+You need Python 3.12 or newer.
 
 ```bash
 git clone https://github.com/hafeez12kh/AttendX.git
@@ -57,6 +57,10 @@ python app.py
 ```
 
 Open http://localhost:5000 and sign in as `hod` with the `HOD_INITIAL_PASSWORD` you chose. Tables are created on the first run.
+
+Phones must be on the same network as the computer running AttendX. On Windows, allow Python through the firewall if asked, or phones can't open the QR link.
+
+Password-reset emails need a Gmail address and app password in `.env`. Without them, the HOD resets student passwords from the dashboard.
 
 To try the student import, add a program with the code `DEMO`, then upload `sample_students.csv`. Its students are made up.
 

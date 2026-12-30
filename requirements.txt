@@ -8,4 +8,5 @@ pillow==13.0.0
 PyMySQL==1.2.4
 python-dotenv==1.2.4
 qrcode==8.2
+reportlab==5.2.0
 SQLAlchemy==2.1.9

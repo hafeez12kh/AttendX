@@ -34,10 +34,9 @@ body{
 ========================= */
 
 .main-container{
-    width:min(1200px,100%);
-    min-height:620px;  
+    width:min(900px,100%);
     background:white;
-    border-radius:30px;
+    border-radius:22px;
     overflow:hidden;
     display:grid;
     grid-template-columns:1fr 1fr;
@@ -51,66 +50,67 @@ body{
 .left-panel{
     background:linear-gradient(135deg,#2563eb,#1d4ed8);
     color:white;
-    padding:clamp(20px,3vw,45px);
+    padding:30px;
     display:flex;
     flex-direction:column;
     justify-content:center;
 }
 
 .logo{
-    font-size:clamp(30px,4vw,46px);
+    font-size:32px;
     font-weight:700;
-    margin-bottom:20px;
+    margin-bottom:10px;
 }
 
 .subtitle{
-    font-size:clamp(16px,2vw,22px);
-    line-height:1.8;
+    font-size:15px;
+    line-height:1.6;
     opacity:0.92;
-    margin-bottom:50px;
+    margin-bottom:24px;
 }
 
 .feature-list{
     display:flex;
     flex-direction:column;
-    gap:22px;
+    gap:12px;
 }
 
 .feature-item{
     display:flex;
     align-items:center;
-    gap:15px;
-    font-size:17px;
+    gap:12px;
+    font-size:15px;
     font-weight:500;
 }
 
 .feature-icon{
-    width:50px;
-    height:50px;
-    border-radius:14px;
+    width:38px;
+    height:38px;
+    border-radius:11px;
     background:rgba(255,255,255,0.15);
     display:flex;
     align-items:center;
     justify-content:center;
-    font-size:22px;
+    font-size:18px;
 }
 
 .portal-card{
-    margin-top:50px;
-    padding:25px;
-    border-radius:22px;
+    margin-top:24px;
+    padding:16px 18px;
+    border-radius:16px;
     background:rgba(255,255,255,0.12);
     backdrop-filter:blur(10px);
 }
 
 .portal-title{
-    font-size:22px;
+    font-size:17px;
     font-weight:600;
-    margin-bottom:10px;
+    margin-bottom:4px;
 }
 
 .portal-text{
-    line-height:1.8;
+    font-size:14px;
+    line-height:1.6;
     opacity:0.92;
 }
 
@@ -122,26 +122,26 @@ body{
     display:flex;
     align-items:center;
     justify-content:center;
-   padding:clamp(15px,3vw,35px);
+    padding:28px 32px;
 }
 
 .login-card{
     width:100%;
-    max-width:450px;
+    max-width:380px;
 }
 
 .login-title{
-   font-size:clamp(26px,4vw,42px);
+    font-size:28px;
     font-weight:700;
     color:#111827;
-    margin-bottom:12px;
+    margin-bottom:4px;
 }
 
 .login-subtitle{
     color:#6b7280;
-    font-size:16px;
+    font-size:14px;
     line-height:1.7;
-    margin-bottom:40px;
+    margin-bottom:20px;
 }
 
 /* =========================
@@ -149,13 +149,13 @@ body{
 ========================= */
 
 .input-group{
-    margin-bottom:25px;
+    margin-bottom:14px;
 }
 
 .input-label{
     display:block;
-    margin-bottom:10px;
-    font-size:15px;
+    margin-bottom:6px;
+    font-size:14px;
     font-weight:600;
     color:#111827;
 }
@@ -165,8 +165,8 @@ body{
     align-items:center;
     background:#f9fafb;
     border:2px solid #e5e7eb;
-    border-radius:16px;
-    padding:14px 0;
+    border-radius:12px;
+    padding:0 14px;
     transition:0.3s;
 }
 
@@ -177,9 +177,9 @@ body{
 }
 
 .input-icon{
-    font-size:20px;
+    font-size:17px;
     color:#6b7280;
-    margin-right:12px;
+    margin-right:10px;
 }
 
 .input-box input{
@@ -187,7 +187,7 @@ body{
     border:none;
     outline:none;
     background:none;
-    padding:14px 0;
+    padding:10px 0;
     font-size:15px;
     color:#111827;
 }
@@ -199,13 +199,13 @@ body{
 .captcha-box{
     background:#eef2ff;
     color:#1d4ed8;
-   padding:14px;
-   font-size:24px;
-    border-radius:16px;
+    padding:6px;
+    font-size:20px;
+    border-radius:12px;
     text-align:center;
    
     font-weight:700;
-    margin-bottom:15px;
+    margin-bottom:10px;
 }
 
 /* =========================
@@ -216,9 +216,10 @@ body{
     display:flex;
     justify-content:space-between;
     align-items:center;
-    margin-bottom:30px;
+    margin-bottom:18px;
     gap:10px;
     flex-wrap:wrap;
+    font-size:14px;
 }
 
 .options a{
@@ -233,12 +234,12 @@ body{
 
 .login-btn{
     width:100%;
-    padding:14px;
+    padding:11px;
     border:none;
-    border-radius:16px;
+    border-radius:12px;
     background:linear-gradient(135deg,#2563eb,#1d4ed8);
     color:white;
-    font-size:16px;
+    font-size:15px;
     font-weight:600;
     cursor:pointer;
     transition:0.3s;
@@ -254,10 +255,10 @@ body{
 ========================= */
 
 .footer-text{
-    margin-top:25px;
+    margin-top:14px;
     text-align:center;
     color:#9ca3af;
-    font-size:14px;
+    font-size:12px;
 }
 
 /* =========================
@@ -267,6 +268,7 @@ body{
 @media(max-width:950px){
 
 .main-container{
+    width:min(440px,100%);
     grid-template-columns:1fr;
 }
 
@@ -274,98 +276,26 @@ body{
     display:none;
 }
 
-.right-panel{
-    padding:40px 25px;
 }
 
-}
-
-@media(max-width:768px){
+@media(max-width:480px){
 
 body{
     padding:15px;
 }
 
-.main-container{
-    border-radius:20px;
-    min-height:auto;
-}
-
 .right-panel{
-    padding:35px 22px;
+    padding:26px 20px;
 }
 
-.login-title{
-    text-align:center;
-}
-
+.login-title,
 .login-subtitle{
     text-align:center;
-    font-size:15px;
 }
 
+/* Smaller text makes iPhones zoom in when a box is tapped */
 .input-box input{
-    font-size:14px;
-}
-
-.login-btn{
-    padding:16px;
-}
-
-.footer-text{
-    font-size:12px;
-}
-
-}
-
-@media(max-width:480px){
-
-.login-title{
-    font-size:34px;
-}
-
-.captcha-box{
-    font-size:24px;
-}
-
-.options{
-    flex-direction:column;
-    align-items:flex-start;
-}
-
-}
-@media(max-height:750px){
-
-body{
-    padding:10px;
-}
-
-.main-container{
-    min-height:auto;
-}
-
-.left-panel{
-    padding:25px;
-}
-
-.right-panel{
-    padding:20px;
-}
-
-.login-title{
-    font-size:32px;
-}
-
-.subtitle{
     font-size:16px;
-}
-
-.feature-list{
-    gap:14px;
-}
-
-.input-group{
-    margin-bottom:18px;
 }
 
 }

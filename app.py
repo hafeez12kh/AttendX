@@ -1246,7 +1246,10 @@ def hod_dashboard():
 
     students = Student.query.count()
 
-    active_sessions = AttendanceSession.query.filter_by(is_closed=False).count()
+    active_sessions = AttendanceSession.query.filter(
+        AttendanceSession.is_closed == False,
+        AttendanceSession.expires_at > datetime.now(),
+    ).count()
 
     today = datetime.today().date()
 

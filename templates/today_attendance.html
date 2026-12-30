@@ -58,7 +58,7 @@
             <span>
 
                 Session Start Time:
-                {{ data.first_time }}
+                {{ data.first_time.strftime('%I:%M %p') if data.first_time }}
 
             </span>
 
@@ -97,7 +97,7 @@
                         </td>
 
                         <td>
-                            {{ record.time }}
+                            {{ record.time.strftime('%I:%M %p') if record.time }}
                         </td>
 
                     </tr>

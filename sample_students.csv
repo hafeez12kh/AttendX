@@ -1,0 +1,4 @@
+name,roll,password,email,program_code
+Student One,DEMO001,change-me-1,student1@example.com,DEMO
+Student Two,DEMO002,change-me-2,student2@example.com,DEMO
+Student Three,DEMO003,change-me-3,student3@example.com,DEMO

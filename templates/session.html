@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance Session Active{% endblock %}
+
+{% block content %}
+
+<h3>Attendance Session Active</h3>
+<hr>
+
+<div class="card">
+
+    <p><strong>Expires:</strong> {{ expires }}</p>
+
+    <hr>
+
+    <strong>Student Attendance Link</strong>
+	<div style="margin-top: 12px;">
+		<img src="/qr/{{ session_id }}" alt="Attendance QR Code">
+	</div>
+
+
+    <p style="margin-top: 8px;">
+        <a href="/mark-page/{{ session_id }}" target="_blank">
+            {{ request.host_url }}mark-page/{{ session_id }}
+        </a>
+    </p>
+
+    <p>
+        <em>
+            Students must be connected to the department Wi-Fi
+            and open this link to mark attendance.
+        </em>
+    </p>
+
+    <hr>
+
+    <p>
+        Share this link with students or display it as a QR code in class.
+    </p>
+
+</div>
+
+{% endblock %}

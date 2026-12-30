@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>View Students (Class-wise)</h2>
+
+<form method="get" action="/students">
+    <label>Select Class:</label>
+    <select name="class_id" class="modern-select" onchange="this.form.submit()" required>
+        <option value="">-- Select Class --</option>
+        {% for c in classes %}
+            <option value="{{ c.id }}"
+                {% if selected_class and selected_class.id == c.id %}
+                    selected
+                {% endif %}
+            >
+              {{ c.program.code }} | {{ c.code }} - {{ c.name }}
+            </option>
+        {% endfor %}
+    </select>
+</form>
+
+<br>
+
+{% if selected_class %}
+    <h3>
+        {{ selected_class.code }} – {{ selected_class.name }}
+        ({{ students|length }} students)
+    </h3>
+
+    {% if students %}
+      <div class="student-grid">
+
+{% for s in students %}
+
+<div class="student-card">
+
+    <div class="student-header">
+
+        <div class="student-avatar">
+            {{ (s.name or "S")[0].upper() }}
+        </div>
+
+        <div>
+
+            <h3>
+                {{ s.name or "No Name" }}
+            </h3>
+
+            <p class="student-roll">
+                {{ s.roll }}
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="student-info">
+
+        <p>
+            <strong>Class:</strong>
+            {{ selected_class.code }}
+        </p>
+
+        <p>
+            <strong>Subject:</strong>
+            {{ selected_class.name }}
+        </p>
+
+        <p>
+            <strong>Email:</strong>
+            {{ s.email or "No Email" }}
+        </p>
+
+    </div>
+
+    <div class="student-footer">
+
+        <<a href="/student/view/{{ s.id }}" class="view-btn">
+    View Profile
+</a>
+
+    </div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+</div>
+    {% else %}
+        <p><i>No students found</i></p>
+    {% endif %}
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}PROXY ATTEMPTS{% endblock %}
+
+{% block content %}
+
+
+
+{% if attempts %}
+
+<div class="card">
+<table width="100%" cellpadding="6" cellspacing="0" style="border-collapse: collapse;">
+<thead>
+<tr style="border-bottom: 1px solid #999;">
+<th align="left">Course</th>
+<th align="left">Original Roll</th>
+<th align="left">Proxy Roll</th>
+<th align="left">Date & Time</th>
+<th align="left">IP</th>
+</tr>
+</thead>
+
+<tbody>
+{% for r, subject_name, original_roll, proxy_roll in attempts %}
+<tr style="border-bottom: 1px solid #ddd;">
+<td>{{ subject_name }}</td>
+<td>{{ original_roll }}</td>
+<td>{{ proxy_roll }}</td>
+<td>{{ r.time }}</td>
+<td>{{ r.ip }}</td>
+</tr>
+{% endfor %}
+</tbody>
+
+</table>
+</div>
+
+{% else %}
+
+<div class="card">
+<em>No proxy attempts detected.</em>
+</div>
+
+{% endif %}
+
+{% endblock %}

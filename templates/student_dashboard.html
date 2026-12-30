@@ -1,0 +1,1071 @@
+
+
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    font-family:'Poppins',sans-serif;
+    box-sizing:border-box;
+}
+
+body{
+    background:#f4f7fb;
+}
+
+/* =========================
+   DASHBOARD LAYOUT
+========================= */
+
+.dashboard-container{
+    max-width:1500px;
+    margin:auto;
+    padding:25px;
+}
+
+.dashboard-grid{
+    display:grid;
+    grid-template-columns:320px 1fr;
+    gap:25px;
+}
+
+/* =========================
+   SIDEBAR
+========================= */
+
+.sidebar{
+    background:white;
+    border-radius:22px;
+    padding:30px;
+    box-shadow:0 5px 18px rgba(0,0,0,0.08);
+    height:fit-content;
+    position:sticky;
+    top:20px;
+}
+
+.profile-top{
+    text-align:center;
+}
+
+.avatar{
+    width:100px;
+    height:100px;
+    border-radius:50%;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:40px;
+    font-weight:700;
+    margin:auto;
+    margin-bottom:18px;
+}
+
+.student-name{
+    font-size:24px;
+    font-weight:700;
+    margin-bottom:8px;
+}
+
+.student-info{
+    color:#666;
+    margin:6px 0;
+    font-size:14px;
+}
+
+.sidebar-buttons{
+    margin-top:30px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+}
+
+.sidebar-buttons a{
+    text-decoration:none;
+}
+
+.sidebar-btn{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:15px;
+    font-weight:600;
+    transition:0.3s;
+}
+
+.primary-btn{
+    background:#2563eb;
+    color:white;
+}
+
+.primary-btn:hover{
+    background:#1d4ed8;
+}
+
+.logout-btn{
+    background:#dc2626;
+    color:white;
+}
+
+.logout-btn:hover{
+    background:#b91c1c;
+}
+
+/* =========================
+   MAIN CONTENT
+========================= */
+
+.main-content{
+    display:flex;
+    flex-direction:column;
+    gap:25px;
+}
+
+/* =========================
+   HERO CARD
+========================= */
+
+.hero-card{
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    color:white;
+    padding:35px;
+    border-radius:24px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+}
+
+.hero-title{
+    font-size:34px;
+    font-weight:700;
+    margin-bottom:10px;
+}
+
+.hero-sub{
+    opacity:0.9;
+    font-size:16px;
+}
+
+.hero-quote{
+    margin-top:14px;
+    font-style:italic;
+    opacity:0.9;
+}
+
+/* =========================
+   STATS CARDS
+========================= */
+
+.stats-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+}
+
+.stat-card{
+    background:white;
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 5px 18px rgba(0,0,0,0.08);
+}
+
+.stat-title{
+    color:#666;
+    margin-bottom:10px;
+}
+
+.stat-value{
+    font-size:32px;
+    font-weight:700;
+    color:#2563eb;
+}
+
+/* =========================
+   SECTION CARD
+========================= */
+
+.section-card{
+    background:white;
+    border-radius:22px;
+    padding:28px;
+    box-shadow:0 5px 18px rgba(0,0,0,0.08);
+}
+
+.section-title{
+    font-size:22px;
+    font-weight:700;
+    margin-bottom:20px;
+}
+
+/* =========================
+   ACTIVE SESSION
+========================= */
+
+.session-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:18px;
+}
+
+.session-card{
+    border:1px solid #e5e7eb;
+    border-radius:18px;
+    padding:20px;
+}
+
+.session-subject{
+    font-size:20px;
+    font-weight:700;
+    margin-bottom:10px;
+}
+
+.session-expiry{
+    color:#666;
+    margin-bottom:15px;
+}
+
+.mark-btn{
+    background:#16a34a;
+    color:white;
+    border:none;
+    padding:12px 18px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:600;
+    width:100%;
+}
+
+.mark-btn:hover{
+    background:#15803d;
+}
+
+/* =========================
+   SUBJECT CARDS
+========================= */
+
+.subject-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:20px;
+}
+
+.subject-card{
+    background:#fff;
+    border:1px solid #eee;
+    border-radius:20px;
+    padding:22px;
+}
+
+.subject-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:18px;
+}
+
+.subject-name{
+    font-size:20px;
+    font-weight:700;
+}
+
+.percent-badge{
+    padding:8px 14px;
+    border-radius:20px;
+    font-size:14px;
+    font-weight:600;
+}
+
+.good{
+    background:#dcfce7;
+    color:#15803d;
+}
+
+.low{
+    background:#fee2e2;
+    color:#dc2626;
+}
+
+.subject-info{
+    margin:10px 0;
+    color:#555;
+}
+
+.progress-bar{
+    width:100%;
+    height:10px;
+    background:#e5e7eb;
+    border-radius:20px;
+    overflow:hidden;
+    margin-top:16px;
+}
+
+.progress-fill{
+    height:100%;
+    background:#16a34a;
+    border-radius:20px;
+}
+
+.progress-fill.low-fill{
+    background:#dc2626;
+}
+
+.status{
+    margin-top:16px;
+    font-weight:600;
+}
+
+/* =========================
+   TABLE
+========================= */
+
+.modern-table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+.modern-table th{
+    background:#f3f4f6;
+    padding:14px;
+    text-align:left;
+}
+
+.modern-table td{
+    padding:14px;
+    border-top:1px solid #eee;
+}
+
+.badge-present{
+    background:#16a34a;
+    color:white;
+    padding:6px 12px;
+    border-radius:8px;
+}
+
+.badge-absent{
+    background:#dc2626;
+    color:white;
+    padding:6px 12px;
+    border-radius:8px;
+}
+/* =========================
+   ATTENDANCE ALERTS
+========================= */
+
+.alert-card{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:18px;
+    border-radius:16px;
+    margin-bottom:14px;
+    flex-wrap:wrap;
+    gap:10px;
+}
+
+.critical-alert{
+    background:#fee2e2;
+    border:1px solid #fca5a5;
+    color:#991b1b;
+}
+
+.warning-alert{
+    background:#fef3c7;
+    border:1px solid #fcd34d;
+    color:#92400e;
+}
+
+.alert-badge{
+    padding:8px 14px;
+    border-radius:30px;
+    font-size:13px;
+    font-weight:700;
+}
+
+.alert-badge.danger{
+    background:#dc2626;
+    color:white;
+}
+
+.alert-badge.warning{
+    background:#f59e0b;
+    color:white;
+}
+
+/* =========================
+   EMPTY
+========================= */
+
+.empty-text{
+    color:#888;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media(max-width:1000px){
+
+.dashboard-grid{
+    grid-template-columns:1fr;
+}
+
+.sidebar{
+    position:relative;
+}
+
+.hero-card{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:20px;
+}
+
+}
+
+</style>
+
+<div class="dashboard-container">
+
+<div class="dashboard-grid">
+
+    <!-- =========================
+         SIDEBAR
+    ========================== -->
+
+    <div class="sidebar">
+
+        <div class="profile-top">
+
+            <div class="avatar">
+                {{ (student_name or "S")[0].upper() }}
+            </div>
+
+            <div class="student-name">
+                {{ student_name }}
+            </div>
+
+            <div class="student-info">
+                🎓 {{ class_name }}
+            </div>
+
+            <div class="student-info">
+                ✉ {{ student.email }}
+            </div>
+
+            <div class="student-info">
+                📘 Roll No: {{ student.roll }}
+            </div>
+
+        </div>
+
+        <div class="sidebar-buttons">
+
+            <a href="{{ url_for('edit_profile') }}">
+                <button class="sidebar-btn primary-btn">
+                    Edit Profile
+                </button>
+            </a>
+
+            <a href="{{ url_for('change_password') }}">
+                <button class="sidebar-btn primary-btn">
+                    Change Password
+                </button>
+            </a>
+
+            <a href="/student/prediction">
+                <button class="sidebar-btn primary-btn">
+                    Attendance Prediction
+                </button>
+            </a>
+
+            <a href="{{ url_for('logout') }}">
+                <button class="sidebar-btn logout-btn">
+                    Logout
+                </button>
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- =========================
+         MAIN CONTENT
+    ========================== -->
+
+    <div class="main-content">
+
+        <!-- HERO -->
+
+        <div class="hero-card">
+
+            <div>
+
+                <div class="hero-title">
+                    Welcome Back, {{ student_name }}
+                </div>
+
+                <div class="hero-sub">
+                    Smart Attendance Management System
+                </div>
+
+                <div class="hero-quote">
+                    "Discipline today leads to success tomorrow."
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- STATS -->
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-title">
+                    Subjects
+                </div>
+
+                <div class="stat-value">
+                    {{ subjects|length }}
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title">
+                    Active Sessions
+                </div>
+
+                <div class="stat-value">
+                    {{ active_sessions|length }}
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title">
+                    Today's Attendance
+                </div>
+
+                <div class="stat-value">
+                    {{ today_attendance|length }}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ACTIVE SESSIONS -->
+
+        <div class="section-card">
+
+            <div class="section-title">
+                Active Attendance Sessions
+            </div>
+
+            {% if active_sessions %}
+
+            <div class="session-grid">
+
+                {% for s in active_sessions %}
+
+                <div class="session-card">
+
+                    <div class="session-subject">
+                        {{ s.code }} - {{ s.name }}
+                    </div>
+
+                    <div class="session-expiry">
+                        Expires in {{ s.remaining }}
+                    </div>
+
+                    <a href="{{ url_for('mark_page', session_id=s.id) }}">
+                        <button class="mark-btn">
+                            Mark Attendance
+                        </button>
+                    </a>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <p class="empty-text">
+                No active attendance sessions available.
+            </p>
+
+            {% endif %}
+
+        </div>
+<!-- ATTENDANCE ALERTS -->
+
+{% set low_subjects = subjects | selectattr("percent", "lt", 70) | list %}
+{% set warning_subjects = subjects | selectattr("percent", "ge", 70)
+                                   | selectattr("percent", "lt", 75) | list %}
+
+{% if low_subjects or warning_subjects %}
+
+<div class="section-card">
+
+    <div class="section-title">
+        Attendance Alerts
+    </div>
+
+    <!-- CRITICAL -->
+
+    {% for s in low_subjects %}
+
+    <div class="alert-card critical-alert">
+
+        <div>
+            <strong>{{ s.subject }}</strong><br>
+            Attendance is critically low ({{ s.percent }}%)
+        </div>
+
+        <div class="alert-badge danger">
+            Critical
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+    <!-- WARNING -->
+
+    {% for s in warning_subjects %}
+
+    <div class="alert-card warning-alert">
+
+        <div>
+            <strong>{{ s.subject }}</strong><br>
+            Attendance is near shortage ({{ s.percent }}%)
+        </div>
+
+        <div class="alert-badge warning">
+            Warning
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endif %}
+        <!-- SUBJECT ATTENDANCE -->
+
+        <div class="section-card">
+
+            <div class="section-title">
+                Subject Attendance Analytics
+            </div>
+
+            <div class="subject-grid">
+
+                {% for s in subjects %}
+
+                <div class="subject-card">
+
+                    <div class="subject-top">
+
+                        <div class="subject-name">
+                            {{ s.subject }}
+                        </div>
+
+                        <div class="percent-badge {% if s.percent >= 75 %}good{% else %}low{% endif %}">
+                            {{ s.percent }}%
+                        </div>
+
+                    </div>
+
+                    <div class="subject-info">
+                        ✅ Present : {{ s.present }}
+                    </div>
+
+                    <div class="subject-info">
+                        ❌ Absent : {{ s.absent }}
+                    </div>
+
+                    <div class="subject-info">
+                        📚 Total Classes : {{ s.total }}
+                    </div>
+
+                    <div class="progress-bar">
+
+                        <div class="progress-fill {% if s.percent < 75 %}low-fill{% endif %}"
+                             style="width:{{ s.percent }}%">
+                        </div>
+
+                    </div>
+
+                    <div class="status">
+
+                        {% if s.percent >= 75 %}
+
+                        <span style="color:#15803d;">
+                            Attendance Safe
+                        </span>
+
+                        {% else %}
+
+                        <span style="color:#dc2626;">
+                            Attendance Below 75%
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <!-- TODAY ATTENDANCE -->
+
+        <div class="section-card">
+
+            <div class="section-title">
+                Today's Attendance
+            </div>
+
+            {% if today_attendance %}
+
+            <table class="modern-table">
+
+                <tr>
+                    <th>Subject</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+
+                {% for row in today_attendance %}
+
+                <tr>
+
+                    <td>{{ row.name }}</td>
+
+                    <td>{{ row.date.strftime("%Y-%m-%d") }}</td>
+
+                    <td>
+
+                        {% if row.present %}
+
+                        <span class="badge-present">
+                            Present
+                        </span>
+
+                        {% else %}
+
+                        <span class="badge-absent">
+                            Absent
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+            {% else %}
+
+            <p class="empty-text">
+                No attendance records available.
+            </p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+<!-- =========================================
+PREVIOUS ATTENDANCE HISTORY
+========================================= -->
+
+<div class="section-card">
+
+    <div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        flex-wrap:wrap;
+        gap:15px;
+        margin-bottom:20px;
+    ">
+
+        <div class="section-title" style="margin-bottom:0;">
+            Previous Attendance History
+        </div>
+
+        <!-- SUBJECT FILTER -->
+
+        <div class="filter-box">
+
+            <select id="subjectFilter">
+
+                <option value="all">
+                    All Subjects
+                </option>
+
+                {% for s in subjects %}
+
+                <option value="{{ s.subject|lower }}">
+                    {{ s.subject }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+    </div>
+
+    <!-- TABLE -->
+
+    {% if previous_attendance %}
+
+    <div style="overflow-x:auto;">
+
+        <table class="modern-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Subject</th>
+                    <th>Date</th>
+                    <th>Status</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for row in previous_attendance %}
+
+                <tr class="attendance-row"
+                    data-subject="{{ row.name|lower }}">
+
+                    <!-- SUBJECT -->
+
+                    <td>
+
+                        <strong>
+                            {{ row.name }}
+                        </strong>
+
+                    </td>
+
+                    <!-- DATE -->
+
+                    <td>
+
+                        {{ row.date.strftime("%d-%m-%Y") }}
+
+                    </td>
+
+                    <!-- STATUS -->
+
+                    <td>
+
+                        {% if row.present %}
+
+                        <span class="badge-present">
+                            Present
+                        </span>
+
+                        {% else %}
+
+                        <span class="badge-absent">
+                            Absent
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <p class="empty-text">
+        No previous attendance records found.
+    </p>
+
+    {% endif %}
+
+</div>
+
+
+
+<!-- =========================================
+CSS
+========================================= -->
+
+<style>
+
+/* =========================
+FILTER BOX
+========================= */
+
+.filter-box{
+    display:flex;
+    align-items:center;
+}
+
+.filter-box select{
+    padding:12px 16px;
+    border-radius:12px;
+    border:1px solid #d1d5db;
+    background:white;
+    font-size:14px;
+    font-weight:500;
+    cursor:pointer;
+    outline:none;
+    transition:0.3s;
+    min-width:180px;
+}
+
+.filter-box select:focus{
+    border-color:#2563eb;
+    box-shadow:0 0 0 4px rgba(37,99,235,0.08);
+}
+
+/* =========================
+TABLE RESPONSIVE
+========================= */
+
+.modern-table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:500px;
+}
+
+.modern-table th{
+    background:#f3f4f6;
+    padding:14px;
+    text-align:left;
+    font-size:14px;
+}
+
+.modern-table td{
+    padding:14px;
+    border-top:1px solid #eee;
+    font-size:14px;
+}
+
+/* =========================
+BADGES
+========================= */
+
+.badge-present{
+    background:#16a34a;
+    color:white;
+    padding:6px 12px;
+    border-radius:8px;
+    font-size:13px;
+    font-weight:600;
+}
+
+.badge-absent{
+    background:#dc2626;
+    color:white;
+    padding:6px 12px;
+    border-radius:8px;
+    font-size:13px;
+    font-weight:600;
+}
+
+/* =========================
+EMPTY
+========================= */
+
+.empty-text{
+    color:#888;
+    font-size:14px;
+}
+
+/* =========================
+MOBILE
+========================= */
+
+@media(max-width:768px){
+
+.filter-box{
+    width:100%;
+}
+
+.filter-box select{
+    width:100%;
+}
+
+}
+
+</style>
+
+
+
+<!-- =========================================
+JAVASCRIPT FILTER
+========================================= -->
+
+<script>
+
+/* =========================
+SUBJECT FILTER
+========================= */
+
+const subjectFilter=document.getElementById("subjectFilter");
+
+subjectFilter.addEventListener("change",function(){
+
+    const selected=this.value.toLowerCase();
+
+    const rows=document.querySelectorAll(".attendance-row");
+
+    rows.forEach(row=>{
+
+        const subject=row.dataset.subject.toLowerCase();
+
+        if(selected==="all" || subject===selected){
+
+            row.style.display="table-row";
+
+        }else{
+
+            row.style.display="none";
+
+        }
+
+    });
+
+});
+
+</script>
+</div>
+
+
+© Dr. Pangambam Sendash Singh & Hafeez K H

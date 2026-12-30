@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- BACK BUTTON -->
+
+<a href="
+{% if role == 'teacher' %}
+    {{ url_for('teacher_dashboard') }}
+{% else %}
+    {{ url_for('hod_dashboard') }}
+{% endif %}
+"
+class="prediction-back-btn">
+
+    <i class="fas fa-arrow-left"></i>
+
+    <span>
+        Dashboard
+    </span>
+
+</a>
+
+<!-- MAIN CARD -->
+
+<div class="card">
+
+    <!-- PAGE TITLE -->
+
+    <h2>
+        📊 Student Attendance Prediction
+    </h2>
+
+    <!-- FILTER -->
+
+    <form method="get">
+
+        <label>
+            <b>Select Subject:</b>
+        </label>
+
+        <select name="class_id" class="modern-select"
+                onchange="this.form.submit()">
+
+            <!-- ALL SUBJECTS -->
+
+            <option value=""
+            {% if not selected_class_id %}
+                selected
+            {% endif %}>
+
+                All Subjects
+
+            </option>
+
+            <!-- SUBJECT LIST -->
+
+            {% for c in classes %}
+
+            <option value="{{ c.id }}"
+            {% if selected_class_id and selected_class_id|int == c.id %}
+                selected
+            {% endif %}>
+
+                {{ c.name }}
+
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+    </form>
+
+    <!-- STATUS CARDS -->
+
+    <div class="prediction-summary">
+
+        <div class="summary-card safe-card">
+
+            🟢 Safe
+
+        </div>
+
+        <div class="summary-card warning-card">
+
+            🟠 Warning
+
+        </div>
+
+        <div class="summary-card risk-card">
+
+            🔴 High Risk
+
+        </div>
+
+    </div>
+
+    <!-- TABLE -->
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Roll</th>
+                    <th>Subject</th>
+                    <th>Current %</th>
+                    <th>Predicted %</th>
+                    <th>Worst Case %</th>
+                    <th>Status</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% for s in data %}
+
+                <tr>
+
+                    <td>{{ s.roll }}</td>
+
+                    <td>{{ s.subject }}</td>
+
+                    <td>{{ s.current }}%</td>
+
+                    <td>{{ s.predicted }}%</td>
+
+                    <td>{{ s.worst_case }}%</td>
+
+                    <td>
+
+                        {% if s.status == "Safe" %}
+
+                            <span class="safe">
+
+                                🟢 Safe
+
+                            </span>
+
+                        {% elif s.status == "Warning" %}
+
+                            <span class="warning">
+
+                                🟠 Warning
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="risk">
+
+                                🔴 High Risk
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            {% if data|length == 0 %}
+
+                <tr>
+
+                    <td colspan="6">
+
+                        No data available
+
+                    </td>
+
+                </tr>
+
+            {% endif %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

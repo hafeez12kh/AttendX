@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>
+{% block title %}
+Attendance Management System
+{% endblock %}
+</title>
+<link href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.css" rel="stylesheet">
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<!-- GOOGLE FONT -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<!-- MAIN CSS -->
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}">
+
+<!-- DEVICE JS -->
+<script src="{{ url_for('static', filename='device.js') }}"></script>
+
+<!-- FONT AWESOME -->
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<!-- MOBILE MENU -->
+<script>
+function toggleMenu() {
+    document.getElementById("main-nav").classList.toggle("open");
+}
+</script>
+
+</head>
+
+<body>
+
+<!-- =====================================================
+     NAVBAR
+===================================================== -->
+
+{% if session.get("user_id") or session.get("student_id") %}
+
+<nav class="navbar">
+
+    <!-- LEFT SIDE -->
+    <div class="nav-left">
+
+        <!-- HOME ICON -->
+
+        {% if session.get("role") == "hod" %}
+
+            <a href="/hod" class="home-icon">
+                <i class="fas fa-home"></i>
+            </a>
+
+        {% elif session.get("role") == "teacher" %}
+
+            <a href="/teacher" class="home-icon">
+                <i class="fas fa-home"></i>
+            </a>
+
+        {% else %}
+
+            <a href="/student/dashboard" class="home-icon">
+                <i class="fas fa-home"></i>
+            </a>
+
+        {% endif %}
+
+        <!-- LOGO -->
+
+        <div class="logo-text">
+
+            <i class="fa-solid fa-graduation-cap"></i>
+
+            <span>
+                Attendance Management
+            </span>
+
+        </div>
+
+    </div>
+
+    <!-- MOBILE MENU BUTTON -->
+
+    <button class="menu-toggle"
+            onclick="toggleMenu()">
+
+        ☰
+
+    </button>
+
+    <!-- NAVIGATION LINKS -->
+
+    <div class="nav-links"
+         id="main-nav">
+
+        <!-- TODAY -->
+
+        <a href="{{ url_for('today_attendance') }}"
+           class="{% if request.endpoint == 'today_attendance' %}active{% endif %}">
+
+            Today
+
+        </a>
+
+        <!-- REPORTS -->
+
+        <a href="{{ url_for('export_range') }}"
+           class="{% if request.endpoint == 'export_range' %}active{% endif %}">
+
+            Reports
+
+        </a>
+
+        <!-- UPDATE -->
+
+        <a href="{{ url_for('edit_attendance') }}"
+           class="{% if request.endpoint == 'edit_attendance' %}active{% endif %}">
+
+            Update
+
+        </a>
+
+        <!-- PROXY -->
+
+        <a href="{{ url_for('proxy_attempts') }}"
+           class="{% if request.endpoint == 'proxy_attempts' %}active{% endif %}">
+
+            Proxy
+
+        </a>
+
+        <!-- TEACHER AI -->
+
+        {% if session.get("role") == "teacher" %}
+
+        <a href="/teacher/ai"
+           class="{% if request.path == '/teacher/ai' %}active{% endif %}">
+
+            AI Monitor
+
+        </a>
+
+        {% endif %}
+
+        <!-- HOD AI -->
+
+        {% if session.get("role") == "hod" %}
+
+        <a href="/hod/ai"
+           class="{% if request.path == '/hod/ai' %}active{% endif %}">
+
+            AI Analysis
+
+        </a>
+
+        {% endif %}
+
+        <!-- PREDICTIONS -->
+
+        <a href="/teacher/prediction"
+           class="{% if request.path == '/teacher/prediction' %}active{% endif %}">
+
+            Predictions
+
+        </a>
+
+        <!-- SESSIONS -->
+
+        <a href="{{ url_for('active_sessions') }}"
+           class="{% if request.endpoint == 'active_sessions' %}active{% endif %}">
+
+            Sessions
+
+        </a>
+
+        <!-- STUDENTS -->
+
+        <a href="{{ url_for('view_students') }}"
+           class="{% if request.endpoint == 'view_students' %}active{% endif %}">
+
+            Students
+
+        </a>
+
+        <!-- HOD ONLY -->
+
+        {% if session.get("role") == "hod" %}
+
+        <a href="/import"
+           class="{% if request.path == '/import' %}active{% endif %}">
+
+            Import
+
+        </a>
+
+        <a href="/subjects/manage"
+           class="{% if request.path == '/subjects/manage' %}active{% endif %}">
+
+            Subjects
+
+        </a>
+
+        {% endif %}
+
+        <!-- PASSWORD -->
+
+        <a href="{{ url_for('change_password') }}"
+           class="{% if request.endpoint == 'change_password' %}active{% endif %}">
+
+            Password
+
+        </a>
+
+        <!-- LOGOUT -->
+
+        <a href="/logout"
+           class="logout-link">
+
+            Logout
+
+        </a>
+
+    </div>
+
+</nav>
+
+{% endif %}
+
+<!-- =====================================================
+     SERVER TIME
+===================================================== -->
+
+<div id="datetime-bar">
+
+    <i class="fa-regular fa-clock"></i>
+
+    <span id="server-time-text">
+
+        Server time loading...
+
+    </span>
+
+</div>
+
+<!-- =====================================================
+     MAIN CONTENT
+===================================================== -->
+
+<main class="container">
+
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+
+<!-- MODAL -->
+
+<div id="successModal"
+     class="modal">
+
+    <div class="modal-content">
+
+        <h3>
+            Message
+        </h3>
+
+        <p>
+            {{ messages[0] }}
+        </p>
+
+        <button onclick="closeModal()">
+
+            OK
+
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+function closeModal() {
+
+    window.location.href = "/";
+
+}
+
+</script>
+
+{% endif %}
+{% endwith %}
+
+<!-- PAGE CONTENT -->
+
+{% block content %}
+{% endblock %}
+
+</main>
+
+<!-- =====================================================
+     FOOTER
+===================================================== -->
+
+<footer class="footer">
+
+    <div class="footer-content">
+
+        <p>
+            © 2026 Attendance Management System
+        </p>
+
+        <p>
+            Developed by Hafeez K H
+        </p>
+
+    </div>
+
+</footer>
+
+<!-- =====================================================
+     SERVER TIME SCRIPT
+===================================================== -->
+
+<script>
+
+function updateServerTime() {
+
+    fetch("/server-time")
+
+        .then(r => r.json())
+
+        .then(d => {
+
+            document.getElementById("server-time-text").innerText =
+            d.time;
+
+        })
+
+        .catch(() => {
+
+            document.getElementById("server-time-text").innerText =
+            "Server unavailable";
+
+        });
+}
+
+updateServerTime();
+
+setInterval(updateServerTime, 60000);
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+    document.querySelectorAll(".modern-select")
+    .forEach(function(select){
+
+        new TomSelect(select,{
+
+            create:false,
+
+            sortField:{
+                field:"text",
+                direction:"asc"
+            }
+
+        });
+
+    });
+
+});
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+{% if session.get("role") == "hod" %}
+    {% set dashboard_url = url_for('hod_dashboard') %}
+{% else %}
+    {% set dashboard_url = url_for('teacher_dashboard') %}
+{% endif %}
+
+
+<!-- =====================================================
+     ATTENDANCE DATA
+===================================================== -->
+
+{% if grouped %}
+
+    {% for (code, stype, session_id), data in grouped.items() %}
+
+    <div class="card">
+
+        <!-- HEADER -->
+
+        <div class="session-header">
+
+            <div>
+
+                <h3 class="session-title">
+    {{ code }}
+</h3>
+
+                <p>
+                    Session ID:
+                    {{ session_id }}
+                </p>
+
+            </div>
+
+            <span class="session-type
+            {% if stype == 'THEORY' %}
+                theory
+            {% else %}
+                lab
+            {% endif %}">
+
+                {{ stype }}
+
+            </span>
+
+        </div>
+
+        <!-- SESSION TIME -->
+
+        <div class="session-time">
+
+            <i class="fas fa-clock"></i>
+
+            <span>
+
+                Session Start Time:
+                {{ data.first_time }}
+
+            </span>
+
+        </div>
+
+        <!-- TABLE -->
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Roll Number
+                        </th>
+
+                        <th>
+                            Marked Time
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for record in data.records %}
+
+                    <tr>
+
+                        <td>
+                            {{ record.roll }}
+                        </td>
+
+                        <td>
+                            {{ record.time }}
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- FOOTER -->
+
+        <div class="session-footer">
+
+            <i class="fas fa-users"></i>
+
+            <span>
+
+                Total Present:
+                {{ data.records|length }}
+
+            </span>
+
+        </div>
+
+    </div>
+    
+
+    {% endfor %}
+
+{% else %}
+
+<div class="empty-page">
+
+    <!-- BACK BUTTON -->
+
+    {% if session.get("role") == "hod" %}
+        <a href="{{ url_for('hod_dashboard') }}" class="modern-back-btn">
+    {% else %}
+        <a href="{{ url_for('teacher_dashboard') }}" class="modern-back-btn">
+    {% endif %}
+
+        <i class="fas fa-arrow-left"></i>
+
+        <span>
+            Dashboard
+        </span>
+
+    </a>
+
+    <!-- EMPTY CARD -->
+
+    <div class="empty-card">
+
+        <div class="empty-icon">
+
+            <i class="fas fa-calendar-xmark"></i>
+
+        </div>
+
+        <h2>
+            No Attendance Recorded
+        </h2>
+
+        <p>
+            No attendance sessions were found for today.
+        </p>
+
+    </div>
+
+</div>
+
+
+{% endif %}
+{% endblock %}

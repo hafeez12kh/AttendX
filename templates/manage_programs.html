@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h3>Manage Programs</h3>
+
+<hr>
+
+<h3>Add Program</h3>
+
+<form method="post">
+
+<input type="hidden" name="action" value="add">
+
+<p>
+Program Code:<br>
+<input type="text" name="code" required>
+</p>
+
+<p>
+Program Name:<br>
+<input type="text" name="name" required>
+</p>
+
+<button type="submit">Add Program</button>
+
+</form>
+
+<hr>
+
+<h3>Existing Programs</h3>
+
+<table border="1" cellpadding="6">
+
+<tr>
+<th>Code</th>
+<th>Name</th>
+<th>Action</th>
+</tr>
+
+{% for p in programs %}
+
+<tr>
+<td>
+<form method="post">
+
+<input type="hidden" name="program_id" value="{{ p.id }}">
+
+<input type="text" name="code" value="{{ p.code }}">
+
+</td>
+
+<td>
+
+<input type="text" name="name" value="{{ p.name }}">
+
+</td>
+
+<td>
+
+<button type="submit" name="action" value="update">
+Update
+</button>
+
+<button type="submit"
+        name="action"
+        value="delete"
+        onclick="return confirm('Delete this program?')">
+Delete
+</button>
+
+</form>
+</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+{% endblock %}

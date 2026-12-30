@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Active Attendance Sessions{% endblock %}
+
+{% block content %}
+
+<h3 style="text-align:center;">Active Attendance Sessions</h3>
+<hr>
+
+{% if sessions %}
+
+<div class="card">
+
+<table width="100%" cellpadding="8" cellspacing="0" style="border-collapse: collapse;">
+
+<thead>
+
+<tr style="border-bottom:1px solid #999;">
+<th align="left">Class</th>
+<th align="left">Date</th>
+<th align="left">Expires At</th>
+<th align="left">Student Link</th>
+<th align="left">QR Code</th>
+<th align="left">Action</th>
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for sess, cls in sessions %}
+
+<tr style="border-bottom:1px solid #ddd;">
+
+<td>
+<strong>{{ cls.code }}</strong> – {{ cls.name }}
+</td>
+
+<td>
+{{ sess.date }}
+</td>
+
+<td>
+{{ sess.expires_at }}
+</td>
+
+<td>
+<a href="{{ url_for('mark_page', session_id=sess.id) }}" target="_blank">
+Open Mark Page
+</a>
+</td>
+
+<td>
+<img src="{{ url_for('qr_code', session_id=sess.id) }}"
+     alt="QR Code"
+     style="width:90px;height:90px;">
+</td>
+
+<td>
+
+<form method="POST"
+      action="{{ url_for('end_session', session_id=sess.id) }}"
+      onsubmit="return confirm('End this attendance session now?');"
+      style="margin:0;">
+
+<button style="
+background:#e74c3c;
+color:white;
+border:none;
+padding:6px 12px;
+border-radius:4px;
+cursor:pointer;">
+End Session
+</button>
+
+</form>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+{% else %}
+
+<div class="card" style="text-align:center;padding:20px;">
+<em>No active attendance sessions.</em>
+</div>
+
+{% endif %}
+
+{% endblock %}

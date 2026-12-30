@@ -1,0 +1,480 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2 style="text-align:center">Teacher Dashboard</h2>
+
+<!-- ================= KPI CARDS ================= -->
+<!-- =====================================================
+     TEACHER PROFILE
+===================================================== -->
+
+<div class="teacher-profile-card">
+
+    <div class="teacher-avatar">
+
+        <i class="fas fa-user"></i>
+
+    </div>
+
+    <div class="teacher-info">
+
+        <h2>
+          <h2>
+    Welcome,
+    {{ teacher_name }}
+</h2>
+        </h2>
+
+        <p>
+            Teacher Dashboard
+        </p>
+
+    </div>
+
+</div>
+
+<!-- =====================================================
+     STATS GRID
+===================================================== -->
+
+<div class="stats-grid">
+
+    <!-- CLASSES -->
+
+    <div class="stat-card">
+
+        <div class="stat-icon">
+
+            <i class="fas fa-book"></i>
+
+        </div>
+
+        <div>
+
+            <h3>
+                {{ total_classes }}
+            </h3>
+
+            <p>
+                Classes Assigned
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- STUDENTS -->
+
+    <div class="stat-card">
+
+        <div class="stat-icon">
+
+            <i class="fas fa-users"></i>
+
+        </div>
+
+        <div>
+
+            <h3>
+                {{ total_students }}
+            </h3>
+
+            <p>
+                Total Students
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- PRESENT -->
+
+    <div class="stat-card">
+
+        <div class="stat-icon">
+
+            <i class="fas fa-user-check"></i>
+
+        </div>
+
+        <div>
+
+            <h3>
+               <h3>
+    {{ present_count }}
+</h3>
+
+<p>
+   
+</p>
+            </h3>
+
+            <p>
+                Present Today
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- ABSENT -->
+
+    <div class="stat-card">
+
+        <div class="stat-icon">
+
+            <i class="fas fa-user-xmark"></i>
+
+        </div>
+
+        <div>
+
+            <h3>
+               {{ absent_count }}
+            </h3>
+
+            <p>
+                Absent Today
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+<!-- =====================================================
+     STUDENT SEARCH
+===================================================== -->
+
+<div class="student-search-card">
+
+    <div class="search-header">
+        <h2>Student Search</h2>
+        <p>
+            Search attendance and class details
+        </p>
+    </div>
+
+    <div class="search-container">
+
+        <input
+            type="text"
+            id="studentSearch"
+            placeholder="Enter roll number..."
+        >
+
+        <button onclick="searchStudent()">
+            Search
+        </button>
+
+    </div>
+
+    <div id="studentResults"></div>
+
+</div>
+
+
+<!-- ================= SUBJECT LIST ================= -->
+
+<div class="dashboard">
+
+<div class="card">
+
+<h3>Your Subjects</h3>
+
+<table>
+
+<tr>
+<th>Subject</th>
+<th>Action</th>
+</tr>
+
+{% if classes %}
+
+{% for c in classes %}
+
+<tr>
+<td>{{ c.code }} - {{ c.name }}</td>
+
+<td>
+<a class="btn" href="/start/{{ c.id }}">Start Attendance</a>
+</td>
+
+</tr>
+
+{% endfor %}
+
+{% else %}
+
+<tr>
+<td colspan="2">No subjects assigned</td>
+</tr>
+
+{% endif %}
+
+</table>
+
+</div>
+
+
+<!-- SUBJECT ATTENDANCE % -->
+
+<div class="card">
+
+<h3>Subject Attendance %</h3>
+
+<canvas id="subjectChart"></canvas>
+
+</div>
+
+</div>
+
+
+
+<!-- ================= CHARTS ================= -->
+
+<div class="dashboard">
+
+<div class="card">
+
+<h3>Present vs Absent (Today)</h3>
+
+<canvas id="pieChart"></canvas>
+
+</div>
+
+
+<div class="card">
+
+<h3>Monthly Attendance Trend</h3>
+
+<canvas id="monthlyChart"></canvas>
+
+</div>
+
+</div>
+
+
+
+<!-- ================= RECENT SESSIONS ================= -->
+<h3>Recent Attendance Sessions</h3>
+
+<table class="recent-table">
+
+<tr>
+<th>Date</th>
+<th>Class</th>
+<th>Present</th>
+<th>Absent</th>
+</tr>
+
+{% if recent_sessions %}
+
+{% for s in recent_sessions %}
+
+<tr>
+<td>{{ s.date.strftime("%d-%m-%Y") }}</td>
+<td>{{ s.class_name }}</td>
+<td style="color:green">{{ s.present }}</td>
+<td style="color:red">{{ s.absent }}</td>
+</tr>
+
+{% endfor %}
+
+{% else %}
+
+<tr>
+<td colspan="4">No recent attendance sessions</td>
+</tr>
+
+{% endif %}
+
+</table>
+<h3>Students with Attendance Below 75%</h3>
+
+<table class="table">
+<tr>
+<th>Student Roll Number</th>
+<th>Attendance %</th>
+</tr>
+
+{% for s in low_students %}
+<tr>
+<td>{{ s.roll }}</td>
+<td style="color:red">{{ "%.2f"|format(s.percentage) }}%</td>
+</tr>
+{% else %}
+<tr>
+<td colspan="2">No students below 75%</td>
+</tr>
+{% endfor %}
+
+</table>
+<!-- ================= CHART JS ================= -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+/* ---------- SUBJECT ATTENDANCE ---------- */
+
+const subjectLabels = {{ subject_stats | map(attribute='subject') | list | tojson }};
+const subjectValues = {{ subject_stats | map(attribute='percent') | list | tojson }};
+
+new Chart(document.getElementById("subjectChart"), {
+type: "bar",
+data: {
+labels: subjectLabels,
+datasets: [{
+label: "Attendance %",
+data: subjectValues,
+backgroundColor: "#4CAF50"
+}]
+},
+options:{
+scales:{
+y:{
+beginAtZero:true,
+max:100
+}
+}
+}
+});
+
+
+/* ---------- PRESENT VS ABSENT ---------- */
+
+new Chart(document.getElementById("pieChart"), {
+type:"pie",
+data:{
+labels:["Present","Absent"],
+datasets:[{
+data:[{{ present_count | default(0) }}, {{ absent_count | default(0) }}],
+backgroundColor:["#4CAF50","#F44336"]
+}]
+}
+});
+
+
+/* ---------- MONTHLY TREND ---------- */
+
+const months = {{ monthly_labels | tojson }};
+const monthlyValues = {{ monthly_values | tojson }};
+
+new Chart(document.getElementById("monthlyChart"), {
+type:"line",
+data:{
+labels: months,
+datasets:[{
+label:"Attendance Records",
+data: monthlyValues,
+borderColor:"#2196F3",
+fill:false,
+tension:0.3
+}]
+}
+});
+
+</script>
+<script>
+
+async function searchStudent() {
+
+    const keyword =
+        document.getElementById(
+            "studentSearch"
+        ).value;
+
+    if(keyword.trim() === ""){
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `/search-student?query=${keyword}`
+        );
+
+        const data = await response.json();
+
+        let html = "";
+
+        if(data.length === 0){
+
+            html = `
+                <div class="student-result-card">
+                    No student found
+                </div>
+            `;
+
+        } else {
+
+            data.forEach(student => {
+
+                let color = "#10b981";
+
+                if(student.attendance < 75){
+                    color = "#ef4444";
+                }
+
+                html += `
+                <div class="student-result-card">
+
+                    <h3>${student.roll}</h3>
+
+                    <p>
+                        <strong>Program:</strong>
+                        ${student.program}
+                    </p>
+
+                    <p>
+                    
+                        <strong>Subjects:</strong>
+
+                        ${student.subjects &&
+                        student.subjects.length > 0
+
+                        ? student.subjects.join(", ")
+
+                        : "No Subjects"}
+                    
+                    </p>
+
+                    <p>
+                        <strong>Attendance:</strong>
+                        ${student.attendance}%
+                    </p>
+
+                    <div class="attendance-bar">
+
+                        <div
+                            class="attendance-fill"
+                            style="
+                                width:${student.attendance}%;
+                                background:${color};
+                            "
+                        ></div>
+
+                    </div>
+
+                </div>
+                `;
+            });
+        }
+
+        document.getElementById(
+            "studentResults"
+        ).innerHTML = html;
+
+    } catch(error){
+
+        console.log(error);
+
+        alert("Search failed");
+    }
+}
+
+</script>
+
+{% endblock %}

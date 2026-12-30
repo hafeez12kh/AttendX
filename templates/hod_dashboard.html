@@ -1,0 +1,813 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <!-- =====================================================
+         PAGE HEADER
+    ===================================================== -->
+
+    <div class="page-header">
+
+        <div>
+
+            <h1>
+                Department Dashboard
+            </h1>
+
+            <p>
+                Monitor attendance, teachers, sessions and AI analytics
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- =====================================================
+         KPI CARDS
+    ===================================================== -->
+
+    <div class="stats-grid">
+
+        <!-- SUBJECTS -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                <i class="fas fa-book"></i>
+            </div>
+
+            <div>
+
+                <h3>
+                    {{ classes|length }}
+                </h3>
+
+                <p>
+                    Total Subjects
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- STUDENTS -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+
+            <div>
+
+                <h3>
+                    {{ students }}
+                </h3>
+
+                <p>
+                    Total Students
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- TEACHERS -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                <i class="fas fa-chalkboard-user"></i>
+            </div>
+
+            <div>
+
+                <h3>
+                    {{ teachers }}
+                </h3>
+
+                <p>
+                    Total Teachers
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- SESSIONS -->
+
+        <div class="stat-card">
+
+            <div class="stat-icon">
+                <i class="fas fa-wifi"></i>
+            </div>
+
+            <div>
+
+                <h3>
+                    {{ active_sessions }}
+                </h3>
+
+                <p>
+                    Active Sessions
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+     <!-- =====================================================
+       STUDENT SEARCH
+    ===================================================== -->
+
+    <div class="student-search-card">
+
+    <div class="search-header">
+        <h2>Student Search</h2>
+        <p>
+            Search attendance and class details
+        </p>
+    </div>
+
+    <div class="search-container">
+
+        <input
+            type="text"
+            id="studentSearch"
+            placeholder="Enter roll number..."
+        >
+
+        <button onclick="searchStudent()">
+            Search
+        </button>
+
+    </div>
+
+    <div id="studentResults"></div>
+
+</div>
+
+    <!-- =====================================================
+         QUICK ACTIONS
+    ===================================================== -->
+
+    <div class="card">
+
+        <h2>
+            Quick Actions
+        </h2>
+
+        <div class="action-grid">
+
+            <a href="/subjects/manage" class="action-card">
+                <i class="fas fa-book"></i>
+                <span>Manage Subjects</span>
+            </a>
+
+            <a href="/teachers/manage" class="action-card">
+                <i class="fas fa-user-plus"></i>
+                <span>Add Teacher</span>
+            </a>
+
+            <a href="/import" class="action-card">
+                <i class="fas fa-file-import"></i>
+                <span>Import Students</span>
+            </a>
+
+            <a href="/students" class="action-card">
+                <i class="fas fa-users"></i>
+                <span>View Students</span>
+            </a>
+
+            <a href="/attendance/today" class="action-card">
+                <i class="fas fa-calendar-check"></i>
+                <span>Today's Attendance</span>
+            </a>
+
+            <a href="/attendance/edit" class="action-card">
+                <i class="fas fa-pen"></i>
+                <span>Update Attendance</span>
+            </a>
+
+            <a href="/export/range" class="action-card">
+                <i class="fas fa-file-export"></i>
+                <span>Export Attendance</span>
+            </a>
+
+            <a href="/proxy-attempts" class="action-card">
+                <i class="fas fa-user-secret"></i>
+                <span>Proxy Attempts</span>
+            </a>
+
+            <a href="/active-sessions" class="action-card">
+                <i class="fas fa-signal"></i>
+                <span>Active Sessions</span>
+            </a>
+
+            <a href="/programs/manage" class="action-card">
+                <i class="fas fa-layer-group"></i>
+                <span>Manage Programs</span>
+            </a>
+
+            <a href="/hod/ai" class="action-card">
+                <i class="fas fa-brain"></i>
+                <span>AI Analysis</span>
+            </a>
+            <a href="/teacher/prediction" class="action-card">
+
+            <i class="fas fa-chart-line"></i>
+
+            <span>Predictions</span>
+   
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- =====================================================
+         ANALYTICS
+    ===================================================== -->
+
+    <div class="analytics-grid">
+
+        <!-- TEACHER WORKLOAD -->
+
+        <div class="card">
+
+            <h2>
+                Teacher Workload
+            </h2>
+
+            <canvas id="teacherChart"></canvas>
+
+        </div>
+
+        <!-- ATTENDANCE -->
+
+        <div class="card">
+
+            <h2>
+                Today's Attendance
+            </h2>
+
+            <div class="attendance-box">
+
+                <canvas id="attendancePie"></canvas>
+
+                <div class="attendance-percent">
+
+                    {{ attendance_percentage }}%
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =====================================================
+         TEACHER WORKLOAD TABLE
+    ===================================================== -->
+
+    <div class="card">
+
+        <h2>
+            Teacher Workload Today
+        </h2>
+
+        <div class="table-container">
+
+            <table>
+
+                <tr>
+
+                    <th>
+                        Teacher
+                    </th>
+
+                    <th>
+                        Subjects Taken Today
+                    </th>
+
+                </tr>
+
+                {% for t in teacher_workload %}
+
+                <tr>
+
+                    <td>
+                        {{ t.teacher }}
+                    </td>
+
+                    <td>
+
+                        {% if t.subjects %}
+
+                            {% for subject in t.subjects %}
+
+                                <span class="subject-badge">
+
+                                    {{ subject }}
+
+                                </span>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <span class="no-subject">
+                                No class today
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- =====================================================
+         LIVE SESSION MONITOR
+    ===================================================== -->
+
+    <div class="card">
+
+        <h2>
+            Live Session Monitoring
+        </h2>
+
+        <div class="table-container">
+
+            <table>
+
+                <tr>
+
+                    <th>
+                        Course
+                    </th>
+
+                    <th>
+                        Session ID
+                    </th>
+
+                    <th>
+                        Expires
+                    </th>
+
+                    <th>
+                        Status
+                    </th>
+
+                </tr>
+
+                {% for s, c in recent_sessions %}
+
+                <tr>
+
+                    <td>
+                        {{ c.code }}
+                    </td>
+
+                    <td>
+                        {{ s.id }}
+                    </td>
+
+                    <td>
+                        {{ s.expires_at }}
+                    </td>
+
+                    <td>
+
+                        {% if s.expires_at > now %}
+
+                            <span class="status active">
+
+                                LIVE
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="status closed">
+
+                                Closed
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- =====================================================
+         RECENT SESSIONS
+    ===================================================== -->
+
+    <div class="card">
+
+        <h2>
+            Recent Attendance Sessions
+        </h2>
+
+        <div class="table-container">
+
+            <table>
+
+                <tr>
+
+                    <th>
+                        Course
+                    </th>
+
+                    <th>
+                        Date
+                    </th>
+
+                    <th>
+                        Status
+                    </th>
+
+                </tr>
+
+                {% for s, c in recent_sessions %}
+
+                <tr>
+
+                    <td>
+                        {{ c.code }} - {{ c.name }}
+                    </td>
+
+                    <td>
+                        {{ s.date }}
+                    </td>
+
+                    <td>
+
+                        {% if s.expires_at <= now %}
+
+                            <span class="status closed">
+
+                                Closed
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="status active">
+
+                                Active
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- =====================================================
+         WEEKLY ANALYTICS
+    ===================================================== -->
+
+    <div class="analytics-grid">
+
+        <div class="card">
+
+            <h2>
+                Weekly Attendance Sessions
+            </h2>
+
+            <canvas id="attendanceChart"></canvas>
+
+        </div>
+
+    </div>
+
+    <!-- =====================================================
+         PROXY ALERT
+    ===================================================== -->
+
+    <div class="alert-card">
+
+        <div class="alert-icon">
+
+            <i class="fas fa-triangle-exclamation"></i>
+
+        </div>
+
+        <h1>
+            {{ proxy_today }}
+        </h1>
+
+        <p>
+            Suspicious attendance attempts detected today
+        </p>
+
+    </div>
+
+</div>
+
+<!-- =====================================================
+     CHARTS
+===================================================== -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+/* =====================================================
+   TEACHER WORKLOAD CHART
+===================================================== */
+
+const teacherCtx =
+document.getElementById("teacherChart");
+
+new Chart(teacherCtx, {
+
+    type: "bar",
+
+    data: {
+
+        labels:
+        {{ teacher_workload | map(attribute='teacher') | list | tojson }},
+
+        datasets: [{
+
+            label: "Sessions Today",
+
+            data:
+            {{ teacher_workload | map(attribute='subjects') | map('length') | list | tojson }},
+
+            backgroundColor:
+            "rgba(37,99,235,0.8)",
+
+            borderRadius: 10
+
+        }]
+
+    },
+
+    options: {
+
+        responsive: true,
+
+        plugins: {
+
+            legend: {
+
+                display:false
+
+            }
+
+        }
+
+    }
+
+});
+
+/* =====================================================
+   ATTENDANCE PIE CHART
+===================================================== */
+
+const attendanceCtx =
+document.getElementById("attendancePie");
+
+new Chart(attendanceCtx, {
+
+    type: "doughnut",
+
+    data: {
+
+        labels: [
+
+            "Present",
+            "Absent"
+
+        ],
+
+        datasets: [{
+
+            data: [
+
+                {{ present_today }},
+                {{ absent_today }}
+
+            ],
+
+            backgroundColor: [
+
+                "#10b981",
+                "#ef4444"
+
+            ]
+
+        }]
+
+    },
+
+    options: {
+
+        cutout:"70%",
+
+        plugins: {
+
+            legend: {
+
+                position:"bottom"
+
+            }
+
+        }
+
+    }
+
+});
+
+/* =====================================================
+   WEEKLY CHART
+===================================================== */
+
+const ctx =
+document.getElementById("attendanceChart");
+
+new Chart(ctx, {
+
+    type: 'line',
+
+    data: {
+
+        labels: [
+
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu",
+            "Fri"
+
+        ],
+
+        datasets: [{
+
+            label: "Attendance Sessions",
+
+            data: [2,4,3,5,4],
+
+            borderColor:"#2563eb",
+
+            backgroundColor:
+            "rgba(37,99,235,0.1)",
+
+            tension:0.4,
+
+            fill:true
+
+        }]
+
+    },
+
+    options: {
+
+        responsive:true,
+
+        plugins: {
+
+            legend: {
+
+                display:true
+
+            }
+
+        }
+
+    }
+
+});
+
+</script>
+
+<script>
+
+async function searchStudent() {
+
+    const keyword =
+        document.getElementById(
+            "studentSearch"
+        ).value;
+
+    if(keyword.trim() === ""){
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `/search-student?query=${keyword}`
+        );
+
+        const data = await response.json();
+
+        let html = "";
+
+        if(data.length === 0){
+
+            html = `
+                <div class="student-result-card">
+                    No student found
+                </div>
+            `;
+
+        } else {
+
+            data.forEach(student => {
+
+                let color = "#10b981";
+
+                if(student.attendance < 75){
+                    color = "#ef4444";
+                }
+
+                html += `
+                <div class="student-result-card">
+
+                    <h3>${student.roll}</h3>
+
+                    <p>
+                        <strong>Program:</strong>
+                        ${student.program}
+                    </p>
+
+                    <p>
+                        <strong>Subjects:</strong>
+
+                        ${student.subjects &&
+                        student.subjects.length > 0
+
+                        ? student.subjects.join(", ")
+
+                        : "No Subjects"}
+                    </p>
+                    <p>
+                        <strong>Attendance:</strong>
+                        ${student.attendance}%
+                    </p>
+
+                    <div class="attendance-bar">
+
+                        <div
+                            class="attendance-fill"
+                            style="
+                                width:${student.attendance}%;
+                                background:${color};
+                            "
+                        ></div>
+
+                    </div>
+
+                </div>
+                `;
+            });
+        }
+
+        document.getElementById(
+            "studentResults"
+        ).innerHTML = html;
+
+    } catch(error){
+
+        console.log(error);
+
+        alert("Search failed");
+    }
+}
+
+</script>
+{% endblock %}

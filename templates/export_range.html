@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}Export Attendance{% endblock %}
+
+{% block content %}
+
+<h3>Export Attendance</h3>
+<hr>
+
+<div class="card" style="max-width: 520px;">
+
+    <form method="post">
+
+        <!-- CLASS -->
+        <label><strong>Class</strong></label>
+   <select name="class_code"
+class="modern-select"
+onchange="location='?class_code='+this.value"
+required>
+            <option value="">-- Select Class --</option>
+            {% for c in classes %}
+            <option value="{{ c.id }}"
+                {% if selected_class and c.id == selected_class.id %}selected{% endif %}>
+                {{ c.code }} – {{ c.name }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <!-- SESSION TYPE -->
+        <label><strong>Session Type</strong></label>
+
+        <select name="session_type"
+class="modern-select"
+required>
+
+        <option value="theory"
+        {% if session_type == "theory" %}selected{% endif %}>
+        Theory
+        </option>
+
+        {% if selected_class %}
+            {% if selected_class.has_practical %}
+            <option value="practical"
+            {% if session_type == "practical" %}selected{% endif %}>
+            Practical
+            </option>
+            {% endif %}
+        {% endif %}
+
+        </select>
+
+        
+                
+
+        <!-- DATE RANGE -->
+        <label><strong>From Date</strong></label>
+        <input type="date" name="start_date"
+               value="{{ start_date or '' }}" required>
+
+        <label><strong>To Date</strong></label>
+        <input type="date" name="end_date"
+               value="{{ end_date or '' }}" required>
+
+        <br><br>
+
+        <button type="submit" name="action" value="preview">
+            Preview Attendance
+        </button>
+
+        {% if preview %}
+      <select name="format"
+class="modern-select">
+    <option value="csv">Export as CSV</option>
+    <option value="pdf">Export as PDF</option>
+</select>
+
+<button type="submit" name="action" value="export">
+    Download
+</button>
+        {% endif %}
+
+    </form>
+
+</div>
+
+
+
+<br>{% if preview %}
+
+<!-- =====================================================
+     PREVIEW HEADER
+===================================================== -->
+
+<div class="preview-header">
+
+    <h4>
+
+        Attendance Preview
+
+    </h4>
+
+    <p>
+
+        {{ selected_class.code }}
+        |
+        {{ session_type|title }}
+        |
+        {{ start_date }}
+        →
+        {{ end_date }}
+
+    </p>
+
+</div>
+
+<!-- =====================================================
+     TABLE CARD
+===================================================== -->
+<div class="table-card" id="preview-section">
+
+    <div class="table-container">
+
+        <table class="modern-table">
+
+            <!-- TABLE HEADER -->
+
+            <thead>
+
+                <tr>
+
+                    <th>
+                        Roll Number
+                    </th>
+
+                    {% for d in dates %}
+
+                    <th>
+
+                        {{ d.strftime("%d-%m") }}
+
+                        <br>
+
+                        <small>
+
+                            {{ d.strftime("%a") }}
+
+                        </small>
+
+                    </th>
+
+                    {% endfor %}
+
+                    <th>
+                        Total
+                    </th>
+
+                    <th>
+                        Attendance %
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <!-- TABLE BODY -->
+
+            <tbody>
+
+            {% for row in preview %}
+
+                <tr>
+
+                    <!-- ROLL -->
+
+                    <td class="roll-cell">
+
+                        {{ row.roll }}
+
+                    </td>
+
+                    <!-- DAILY MARKS -->
+
+                    {% for m in row.marks %}
+
+                    <td>
+
+                        {{ m }}
+
+                    </td>
+
+                    {% endfor %}
+
+                    <!-- TOTAL -->
+
+                    <td>
+
+                        {{ row.total_present }}
+
+                    </td>
+
+                    <!-- PERCENTAGE -->
+
+                    <td>
+
+                        {% if row.percentage < 70 %}
+
+                            <span class="low-percent">
+
+                                {{ row.percentage }}%
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="good-percent">
+
+                                {{ row.percentage }}%
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endif %}
+{% if preview %}
+
+<script>
+
+window.onload = function() {
+
+    const previewSection =
+    document.getElementById("preview-section");
+
+    if(previewSection){
+
+        previewSection.scrollIntoView({
+
+            behavior: "smooth",
+
+            block: "start"
+
+        });
+
+    }
+
+};
+
+</script>
+
+{% endif %}
+
+{% endblock %}

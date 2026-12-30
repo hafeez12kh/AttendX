@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}
+Force Reset Admin Login
+{% endblock %}
+
+{% block content %}
+
+<div class="card" style="max-width: 500px; margin: 40px auto;">
+
+    <h3>Force Reset Admin Login</h3>
+    <hr>
+
+    <p class="notice error">
+        <strong>Warning:</strong><br>
+        This action will forcibly reset the admin login lock.<br>
+        Use this only if the admin session was not properly logged out
+        (browser crash, power failure, network issue).
+    </p>
+
+    <form method="post">
+
+        <label>Admin Action Password</label>
+        <input type="password"
+               name="admin_action_password"
+               required>
+
+        <button type="submit" class="danger">
+            Reset Admin Login Lock
+        </button>
+
+    </form>
+
+    <hr>
+
+    <p style="text-align:center;">
+        <a href="/">Return to Login</a>
+    </p>
+
+</div>
+
+{% endblock %}

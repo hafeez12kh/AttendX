@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    margin-top: 20px;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: gray;
+    margin-bottom: 20px;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table th {
+    background: #4CAF50;
+    color: white;
+    padding: 12px;
+}
+
+.table td {
+    padding: 12px;
+    text-align: center;
+}
+
+.table tr:nth-child(even) {
+    background: #f9f9f9;
+}
+
+.safe {
+    color: #28a745;
+    font-weight: bold;
+}
+
+.warning {
+    color: #ff9800;
+    font-weight: bold;
+}
+
+.risk {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+.badge {
+    padding: 5px 10px;
+    border-radius: 20px;
+    color: white;
+}
+
+.badge-safe { background: #28a745; }
+.badge-warning { background: #ff9800; }
+.badge-risk { background: #dc3545; }
+
+.progress-bar {
+    height: 8px;
+    border-radius: 5px;
+    background: #ddd;
+    margin-top: 5px;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: 5px;
+}
+
+.green { background: #28a745; }
+.orange { background: #ff9800; }
+.red { background: #dc3545; }
+
+.btn {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 6px;
+    background: #333;
+    color: white;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background: #555;
+}
+
+</style>
+
+<div class="container">
+
+    <div class="card">
+
+        <h2>📊 My Attendance Prediction</h2>
+        <p class="subtitle">Track your performance & future risk</p>
+
+        <table class="table">
+
+            <tr>
+                <th>Subject</th>
+                <th>Current</th>
+                <th>Predicted</th>
+                <th>Worst Case</th>
+                <th>Status</th>
+            </tr>
+
+            {% for s in data %}
+            <tr>
+
+                <td><b>{{ s.subject }}</b></td>
+
+                <td>
+                    {{ s.current }}%
+                    <div class="progress-bar">
+                        <div class="progress-fill 
+                            {% if s.current >= 75 %}green
+                            {% elif s.current >= 50 %}orange
+                            {% else %}red{% endif %}"
+                            style="width: {{ s.current }}%;">
+                        </div>
+                    </div>
+                </td>
+
+                <td>{{ s.predicted }}%</td>
+
+                <td>{{ s.worst_case }}%</td>
+
+                <td>
+                    {% if s.status == "Safe" %}
+                        <span class="badge badge-safe">Safe</span>
+                    {% elif s.status == "Warning" %}
+                        <span class="badge badge-warning">Warning</span>
+                    {% else %}
+                        <span class="badge badge-risk">At Risk</span>
+                    {% endif %}
+                </td>
+
+            </tr>
+            {% endfor %}
+
+            {% if data|length == 0 %}
+            <tr>
+                <td colspan="5">No attendance data available</td>
+            </tr>
+            {% endif %}
+
+        </table>
+
+        <div style="text-align:center;">
+            <a href="/student/dashboard">
+                <button class="btn">⬅ Back to Dashboard</button>
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

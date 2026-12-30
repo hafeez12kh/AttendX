@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AttendX - University Login</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    background:#f4f7fb;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:auto;
+    padding:20px;
+}
+
+/* =========================
+   MAIN CONTAINER
+========================= */
+
+.main-container{
+    width:min(1200px,100%);
+    min-height:620px;  
+    background:white;
+    border-radius:30px;
+    overflow:hidden;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    box-shadow:0 15px 45px rgba(0,0,0,0.1);
+}
+
+/* =========================
+   LEFT PANEL
+========================= */
+
+.left-panel{
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    color:white;
+    padding:clamp(20px,3vw,45px);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+}
+
+.logo{
+    font-size:clamp(30px,4vw,46px);
+    font-weight:700;
+    margin-bottom:20px;
+}
+
+.subtitle{
+    font-size:clamp(16px,2vw,22px);
+    line-height:1.8;
+    opacity:0.92;
+    margin-bottom:50px;
+}
+
+.feature-list{
+    display:flex;
+    flex-direction:column;
+    gap:22px;
+}
+
+.feature-item{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    font-size:17px;
+    font-weight:500;
+}
+
+.feature-icon{
+    width:50px;
+    height:50px;
+    border-radius:14px;
+    background:rgba(255,255,255,0.15);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+}
+
+.portal-card{
+    margin-top:50px;
+    padding:25px;
+    border-radius:22px;
+    background:rgba(255,255,255,0.12);
+    backdrop-filter:blur(10px);
+}
+
+.portal-title{
+    font-size:22px;
+    font-weight:600;
+    margin-bottom:10px;
+}
+
+.portal-text{
+    line-height:1.8;
+    opacity:0.92;
+}
+
+/* =========================
+   RIGHT PANEL
+========================= */
+
+.right-panel{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+   padding:clamp(15px,3vw,35px);
+}
+
+.login-card{
+    width:100%;
+    max-width:450px;
+}
+
+.login-title{
+   font-size:clamp(26px,4vw,42px);
+    font-weight:700;
+    color:#111827;
+    margin-bottom:12px;
+}
+
+.login-subtitle{
+    color:#6b7280;
+    font-size:16px;
+    line-height:1.7;
+    margin-bottom:40px;
+}
+
+/* =========================
+   INPUTS
+========================= */
+
+.input-group{
+    margin-bottom:25px;
+}
+
+.input-label{
+    display:block;
+    margin-bottom:10px;
+    font-size:15px;
+    font-weight:600;
+    color:#111827;
+}
+
+.input-box{
+    display:flex;
+    align-items:center;
+    background:#f9fafb;
+    border:2px solid #e5e7eb;
+    border-radius:16px;
+    padding:14px 0;
+    transition:0.3s;
+}
+
+.input-box:focus-within{
+    border-color:#2563eb;
+    background:white;
+    box-shadow:0 0 0 4px rgba(37,99,235,0.1);
+}
+
+.input-icon{
+    font-size:20px;
+    color:#6b7280;
+    margin-right:12px;
+}
+
+.input-box input{
+    width:100%;
+    border:none;
+    outline:none;
+    background:none;
+    padding:14px 0;
+    font-size:15px;
+    color:#111827;
+}
+
+/* =========================
+   CAPTCHA
+========================= */
+
+.captcha-box{
+    background:#eef2ff;
+    color:#1d4ed8;
+   padding:14px;
+   font-size:24px;
+    border-radius:16px;
+    text-align:center;
+   
+    font-weight:700;
+    margin-bottom:15px;
+}
+
+/* =========================
+   OPTIONS
+========================= */
+
+.options{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:30px;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.options a{
+    color:#2563eb;
+    text-decoration:none;
+    font-weight:600;
+}
+
+/* =========================
+   LOGIN BUTTON
+========================= */
+
+.login-btn{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:16px;
+    background:linear-gradient(135deg,#2563eb,#1d4ed8);
+    color:white;
+    font-size:16px;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.3s;
+    box-shadow:0 10px 25px rgba(37,99,235,0.3);
+}
+
+.login-btn:hover{
+    transform:translateY(-2px);
+}
+
+/* =========================
+   FOOTER
+========================= */
+
+.footer-text{
+    margin-top:25px;
+    text-align:center;
+    color:#9ca3af;
+    font-size:14px;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media(max-width:950px){
+
+.main-container{
+    grid-template-columns:1fr;
+}
+
+.left-panel{
+    display:none;
+}
+
+.right-panel{
+    padding:40px 25px;
+}
+
+}
+
+@media(max-width:768px){
+
+body{
+    padding:15px;
+}
+
+.main-container{
+    border-radius:20px;
+    min-height:auto;
+}
+
+.right-panel{
+    padding:35px 22px;
+}
+
+.login-title{
+    text-align:center;
+}
+
+.login-subtitle{
+    text-align:center;
+    font-size:15px;
+}
+
+.input-box input{
+    font-size:14px;
+}
+
+.login-btn{
+    padding:16px;
+}
+
+.footer-text{
+    font-size:12px;
+}
+
+}
+
+@media(max-width:480px){
+
+.login-title{
+    font-size:34px;
+}
+
+.captcha-box{
+    font-size:24px;
+}
+
+.options{
+    flex-direction:column;
+    align-items:flex-start;
+}
+
+}
+@media(max-height:750px){
+
+body{
+    padding:10px;
+}
+
+.main-container{
+    min-height:auto;
+}
+
+.left-panel{
+    padding:25px;
+}
+
+.right-panel{
+    padding:20px;
+}
+
+.login-title{
+    font-size:32px;
+}
+
+.subtitle{
+    font-size:16px;
+}
+
+.feature-list{
+    gap:14px;
+}
+
+.input-group{
+    margin-bottom:18px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="main-container">
+
+    <!-- =========================
+         LEFT PANEL
+    ========================== -->
+
+    <div class="left-panel">
+
+        <div class="logo">
+            AttendX
+        </div>
+
+        <div class="subtitle">
+            Smart University Attendance Management System for modern educational institutions.
+        </div>
+
+        <div class="feature-list">
+
+            <div class="feature-item">
+                <div class="feature-icon">📊</div>
+                Real-Time Attendance Analytics
+            </div>
+
+            <div class="feature-item">
+                <div class="feature-icon">🎓</div>
+                Student & Faculty Management
+            </div>
+
+            <div class="feature-item">
+                <div class="feature-icon">🔐</div>
+                Secure Role-Based Access
+            </div>
+
+            <div class="feature-item">
+                <div class="feature-icon">📈</div>
+                Attendance Prediction System
+            </div>
+
+        </div>
+
+        <div class="portal-card">
+
+            <div class="portal-title">
+                University Portal
+            </div>
+
+            <div class="portal-text">
+                Efficiently manage attendance, monitor academic performance, and streamline university operations with AttendX.
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =========================
+         RIGHT PANEL
+    ========================== -->
+
+    <div class="right-panel">
+
+        <div class="login-card">
+
+            <div class="login-title">
+                Welcome Back 👋
+            </div>
+
+            <div class="login-subtitle">
+                Login to continue to AttendX University Portal
+            </div>
+
+            <!-- FORM -->
+
+            <form method="POST">
+
+                <!-- USERNAME -->
+
+                <div class="input-group">
+
+                    <label class="input-label">
+                        Username / Roll Number
+                    </label>
+
+                    <div class="input-box">
+
+                        <div class="input-icon">
+                            👤
+                        </div>
+
+                        <input type="text"
+                               name="username"
+                               placeholder="Enter username"
+                               required>
+
+                    </div>
+
+                </div>
+
+                <!-- PASSWORD -->
+
+                <div class="input-group">
+
+                    <label class="input-label">
+                        Password
+                    </label>
+
+                    <div class="input-box">
+
+                        <div class="input-icon">
+                            🔒
+                        </div>
+
+                        <input type="password"
+                               name="password"
+                               placeholder="Enter password"
+                               required>
+
+                    </div>
+
+                </div>
+
+                <!-- CAPTCHA -->
+
+                <div class="input-group">
+
+                    <label class="input-label">
+                        CAPTCHA Verification
+                    </label>
+
+                    <div class="captcha-box">
+                        {{ captcha }}
+                    </div>
+
+                    <div class="input-box">
+
+                        <div class="input-icon">
+                            🛡️
+                        </div>
+
+                        <input type="text"
+                               name="captcha"
+                               placeholder="Enter captcha answer"
+                               required>
+
+                    </div>
+
+                </div>
+
+                <!-- OPTIONS -->
+
+                <div class="options">
+
+                    <label>
+                        <input type="checkbox">
+                        Remember me
+                    </label>
+
+                    <a href="#">
+                        Forgot Password?
+                    </a>
+
+                </div>
+
+                <!-- LOGIN BUTTON -->
+
+                <button type="submit" class="login-btn">
+                    Login to AttendX
+                </button>
+
+            </form>
+
+            <!-- FOOTER -->
+
+            <div class="footer-text">
+                © 2026 AttendX University Management System
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

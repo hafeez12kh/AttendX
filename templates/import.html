@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Import Students{% endblock %}
+
+{% block content %}
+
+<h3>Import Students (CSV)</h3>
+<hr>
+
+<div class="card" style="max-width: 520px;">
+
+    <form method="post" enctype="multipart/form-data">
+
+        <label>Select CSV File</label><br>
+        <input type="file" name="file" required><br><br>
+
+        <!-- 🔒 Admin action password -->
+        <label>Admin Action Password</label><br>
+        <input type="password" name="admin_action_password" required><br><br>
+
+        <button type="submit">Import Students</button>
+
+    </form>
+
+</div>
+
+<div class="card" style="max-width: 520px;">
+    <strong>Required CSV Format</strong>
+    <pre>roll,password,class_id</pre>
+    <small>
+        Ensure <code>class_id</code> matches an existing class ID in the system.
+    </small>
+</div>
+
+{% endblock %}

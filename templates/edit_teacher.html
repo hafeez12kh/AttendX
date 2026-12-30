@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h3>Edit Teacher Subjects</h3>
+
+<form method="post">
+
+<h4>{{ teacher.username }}</h4>
+
+{% for c in classes %}
+
+<label>
+
+<input type="checkbox"
+name="class_ids"
+value="{{ c.id }}"
+{% if c.teacher_id == teacher.id %}checked{% endif %}>
+
+{{ c.code }} - {{ c.name }}
+
+</label>
+
+<br>
+
+{% endfor %}
+
+<br>
+
+<button type="submit">Update Subjects</button>
+
+</form>
+
+{% endblock %}

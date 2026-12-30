@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h3>Start Attendance – {{ cls.code }}</h3>
+
+<form method="post">
+
+    <label>Session Type</label>
+
+    <select name="session_type" required>
+        <option value="THEORY">Theory</option>
+
+        {% if cls.has_practical %}
+        <option value="PRACTICAL">Practical</option>
+        {% endif %}
+    </select>
+
+    <br><br>
+
+    <button type="submit">
+        Start Attendance
+    </button>
+
+</form>
+
+{% endblock %}

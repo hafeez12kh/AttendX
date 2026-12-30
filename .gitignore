@@ -1,0 +1,28 @@
+# Secrets
+.env
+secrets/
+
+# Private data: never commit real students, databases or logs
+Student List/
+Backup_Database/
+instance/
+logs/
+*.sqlite
+*.sqlite3
+*.db
+*.csv
+*.CSV
+!sample_students.csv
+admin_login.lock
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

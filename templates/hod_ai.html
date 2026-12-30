@@ -1,0 +1,363 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- =====================================================
+     PAGE WRAPPER
+===================================================== -->
+
+<div class="analysis-wrapper">
+
+    <!-- =====================================================
+         HEADER
+    ===================================================== -->
+
+    <div class="analysis-header">
+
+        <h1>
+            🤖 AI Attendance Analysis
+        </h1>
+
+        <p>
+            AI-powered student attendance risk monitoring system
+        </p>
+
+    </div>
+
+    <!-- =====================================================
+         FILTER BAR
+    ===================================================== -->
+
+    <div class="dashboard-card filter-card">
+
+        <div class="filter-row">
+
+            <!-- SUBJECT FILTER -->
+
+            <div class="filter-group">
+
+                <label>
+                    Subject
+                </label>
+
+                <select id="subjectFilter" class="modern-select">
+
+                    <option value="all">
+                        All Subjects
+                    </option>
+
+                    {% for subject in subjects %}
+
+                   <option value="{{ subject.name|lower }}">
+                           {{ subject.name }}
+                   </option>
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <!-- SEARCH BAR -->
+
+            <div class="filter-group search-group">
+
+                <label>
+                    Search Student
+                </label>
+
+                <input
+                    type="text"
+                    id="studentSearch"
+                    placeholder="Search by roll number..."
+                    class="modern-input"
+                >
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =====================================================
+         STATS CARDS
+    ===================================================== -->
+
+    <div class="analysis-stats">
+
+        <div class="analysis-stat-card total-card">
+
+            <h3>
+                {{ total }}
+            </h3>
+
+            <p>
+                Total Records
+            </p>
+
+        </div>
+
+        <div class="analysis-stat-card high-card">
+
+            <h3>
+                {{ high }}
+            </h3>
+
+            <p>
+                High Risk
+            </p>
+
+        </div>
+
+        <div class="analysis-stat-card medium-card">
+
+            <h3>
+                {{ medium }}
+            </h3>
+
+            <p>
+                Medium Risk
+            </p>
+
+        </div>
+
+        <div class="analysis-stat-card safe-card">
+
+            <h3>
+                {{ safe }}
+            </h3>
+
+            <p>
+                Safe Students
+            </p>
+
+        </div>
+
+        <div class="analysis-stat-card insufficient-card">
+
+            <h3>
+                {{ insufficient }}
+            </h3>
+
+            <p>
+                Insufficient Data
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- =====================================================
+         TABLE CARD
+    ===================================================== -->
+
+    <div class="analysis-table-card">
+
+        <div class="table-container">
+
+            <table class="modern-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            Roll
+                        </th>
+
+                        <th>
+                            Subject
+                        </th>
+
+                        <th>
+                            Teacher
+                        </th>
+
+                        <th>
+                            Score
+                        </th>
+
+                        <th>
+                            Status
+                        </th>
+
+                        <th>
+                            Reasons
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% if results|length == 0 %}
+
+                    <tr>
+
+                        <td colspan="6">
+
+                            No AI analysis data available
+
+                        </td>
+
+                    </tr>
+
+                {% else %}
+
+                    {% for r in results %}
+                    <tr class="analysis-row"
+                        data-subject="{{ r.class_name|lower }}"
+                        data-roll="{{ r.roll.strip()|lower }}">
+                       
+                        <td class="roll-cell">
+
+                            {{ r.roll }}
+
+                        </td>
+
+                        <td>
+
+                            {{ r.class_name }}
+
+                        </td>
+
+                        <td>
+
+                            {{ r.teacher_name }}
+
+                        </td>
+
+                        <td>
+
+                            <span class="score-badge">
+
+                                {{ r.score }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {% if r.status == 'High Risk' %}
+
+                                <span class="status-badge risk-badge">
+
+                                    🚨 High Risk
+
+                                </span>
+
+                            {% elif r.status == 'Medium Risk' %}
+
+                                <span class="status-badge warning-badge">
+
+                                    ⚠ Medium Risk
+
+                                </span>
+
+                            {% elif r.status == 'Insufficient Data' %}
+
+                                <span class="status-badge neutral-badge">
+
+                                    ℹ Insufficient
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="status-badge safe-badge">
+
+                                    ✅ Safe
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td class="reason-text">
+
+                            {{ r.reasons }}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                {% endif %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- =====================================================
+     FILTER SCRIPT
+===================================================== -->
+
+<script>
+
+const subjectFilter =
+document.getElementById("subjectFilter");
+
+const studentSearch =
+document.getElementById("studentSearch");
+
+const rows =
+document.querySelectorAll("tbody tr");
+
+function filterTable() {
+
+    const subject =
+        subjectFilter.value.trim().toLowerCase();
+
+    const search =
+        studentSearch.value.trim().toLowerCase();
+
+    rows.forEach(row => {
+
+        const rowSubject =
+            row.dataset.subject.trim().toLowerCase();
+
+        const rowRoll =
+            row.dataset.roll.trim().toLowerCase();
+
+       const subjectMatch =
+        subject === "all" ||
+        rowSubject.includes(subject);
+        const searchMatch =
+            rowRoll.includes(search);
+
+        if (subjectMatch && searchMatch) {
+
+            row.style.display = "";
+
+        } else {
+
+            row.style.display = "none";
+
+        }
+
+    });
+
+}
+
+subjectFilter.addEventListener(
+    "change",
+    filterTable
+);
+
+studentSearch.addEventListener(
+    "input",
+    filterTable
+);
+
+</script>
+
+{% endblock %}

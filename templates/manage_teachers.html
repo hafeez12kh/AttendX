@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container">
+
+<h2 class="page-title">Teacher Management</h2>
+
+<!-- ================= ADD TEACHER ================= -->
+
+<div class="card">
+
+<h3>Add Teacher</h3>
+
+<form method="post" class="form-grid">
+
+<div class="form-group">
+<label>Username</label>
+<input type="text" name="username" required>
+</div>
+
+<div class="form-group">
+<label>Password</label>
+<input type="password" name="password" required>
+</div>
+
+<div class="form-group full-width">
+<label>Assign Subjects</label>
+
+<div class="subjects-grid">
+
+{% for c in classes %}
+
+<label class="subject-item">
+
+<input type="checkbox"
+name="class_ids"
+value="{{ c.id }}"
+{% if c.teacher_id %}data-assigned="true"{% endif %}>
+
+<span>{{ c.code }} - {{ c.name }}</span>
+
+</label>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+<div class="form-group full-width">
+<button class="btn-primary">Add Teacher</button>
+</div>
+
+</form>
+
+</div>
+
+
+<!-- ================= TEACHER LIST ================= -->
+
+<div class="card">
+
+<h3>Teachers</h3>
+
+<table class="teacher-table">
+
+<thead>
+<tr>
+<th>Teacher</th>
+<th>Assigned Subjects</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for t in teachers %}
+
+<tr>
+
+<td class="teacher-name">
+{{ t.username }}
+</td>
+
+<td>
+
+{% set teacher_subjects = classes | selectattr("teacher_id","equalto",t.id) | list %}
+
+{% if teacher_subjects %}
+
+{% for c in teacher_subjects %}
+<span class="badge">{{ c.code }} - {{ c.name }}</span>
+{% endfor %}
+
+{% else %}
+
+<span class="no-subject">No subjects</span>
+
+{% endif %}
+
+</td>
+
+<td>
+
+<a class="btn-edit" href="/teachers/edit/{{ t.id }}">Edit</a>
+
+<a class="btn-delete"
+href="/teachers/delete/{{ t.id }}"
+onclick="return confirm('Delete this teacher?')">
+Delete
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+
+<!-- ================= SUBJECT ASSIGN WARNING ================= -->
+
+<script>
+
+document.querySelectorAll('input[data-assigned="true"]').forEach(box => {
+
+box.addEventListener("change", function(){
+
+if(this.checked){
+
+let confirmAssign = confirm(
+"This subject is already assigned to another teacher.\n\nDo you want to reassign it?"
+);
+
+if(!confirmAssign){
+this.checked = false;
+}
+
+}
+
+});
+
+});
+
+</script>
+
+{% endblock %}

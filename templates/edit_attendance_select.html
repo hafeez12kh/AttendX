@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Attendance{% endblock %}
+
+{% block content %}
+<h3>Edit Attendance</h3>
+
+<form method="post">
+
+    <!-- CLASS -->
+    <label>Class</label><br>
+    <select name="class_id" class="modern-select" required onchange="this.form.submit()">
+        <option value="">-- Select Class --</option>
+
+        {% for c in classes %}
+        <option value="{{ c.id }}"
+        {% if selected_class and c.id == selected_class.id %}selected{% endif %}>
+            {{ c.program.code }} | {{ c.code }} - {{ c.name }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <br><br>
+
+    <!-- SESSION TYPE -->
+    <label>Session Type</label><br>
+
+    <select name="session_type" class="modern-select" required>
+        <option value="THEORY"
+        {% if selected_type == "THEORY" %}selected{% endif %}>
+        Theory
+        </option>
+
+        {% if selected_class and selected_class.has_practical %}
+        <option value="PRACTICAL"
+        {% if selected_type == "PRACTICAL" %}selected{% endif %}>
+        Practical
+        </option>
+        {% endif %}
+    </select>
+
+    <br><br>
+
+    <!-- DATE -->
+    <label>Date</label><br>
+    <input type="date" name="date" value="{{ date if date else '' }}" required>
+
+    <br><br>
+
+    <button type="submit">Load Attendance</button>
+
+</form>
+{% endblock %}

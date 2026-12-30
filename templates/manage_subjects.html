@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}
+Manage Subjects | Attendance Management System
+{% endblock %}
+
+{% block content %}
+
+<h3>Manage Subjects</h3>
+
+<hr>
+
+<h3>Add New Subject</h3>
+
+<form method="post">
+    <input type="hidden" name="action" value="add">
+
+    <p>
+        Subject Code:<br>
+        <input type="text" name="code" required>
+    </p>
+
+    <p>
+        Subject Name:<br>
+        <input type="text" name="name" required>
+    </p>
+      <p>
+    Program:<br>
+    <select name="program_code" required>
+        {% for p in programs %}
+            <option value="{{ p.code }}">
+                {{ p.code }} - {{ p.name }}
+            </option>
+        {% endfor %}
+    </select>
+</p>
+    <p>
+        Has Practical Component:<br>
+        <select name="has_practical">
+            <option value="no" selected>No</option>
+            <option value="yes">Yes</option>
+        </select>
+    </p>
+
+    <p>
+        Admin Action Password:<br>
+        <input type="password" name="admin_action_password" required>
+    </p>
+
+    <p>
+        <button type="submit">Add Subject</button>
+    </p>
+</form>
+
+<hr>
+
+<h3>Active Subjects (Deactivate)</h3>
+
+{% if active_classes %}
+<table border="1" cellpadding="5" cellspacing="0">
+    <tr>
+        <th>Program</th>
+        <th>Code</th>
+        <th>Name</th>
+        <th>Type</th>
+        <th>Action</th>
+    </tr>
+    {% for c in active_classes %}
+    <tr>
+        <td>{{ c.program.code }}</td>
+        <td>{{ c.code }}</td>
+        <td>{{ c.name }}</td>
+        <td>
+            {% if c.has_practical %}
+                Theory + Practical
+            {% else %}
+                Theory
+            {% endif %}
+        </td>
+        <td>
+            <form method="post">
+                <input type="hidden" name="action" value="deactivate">
+                <input type="hidden" name="class_id" value="{{ c.id }}">
+                <input type="password"
+                       name="admin_action_password"
+                       placeholder="Action Password"
+                       required>
+                <button type="submit">Deactivate</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>No active subjects.</p>
+{% endif %}
+
+<hr>
+
+<h3>Inactive Subjects (Reactivate / Delete)</h3>
+
+{% if inactive_classes %}
+<table border="1" cellpadding="5" cellspacing="0">
+    <tr>
+        <th>Program</th>
+        <th>Code</th>
+        <th>Name</th>
+        <th>Type</th>
+        <th>Action</th>
+    </tr>
+    {% for c in inactive_classes %}
+    <tr>
+        <td>{{ c.program.code }}</td>
+        <td>{{ c.code }}</td>
+        <td>{{ c.name }}</td>
+        <td>
+            {% if c.has_practical %}
+                Theory + Practical
+            {% else %}
+                Theory
+            {% endif %}
+        </td>
+        <td>
+            <form method="post">
+                <input type="hidden" name="class_id" value="{{ c.id }}">
+
+                <!-- ONE PASSWORD FIELD -->
+                <input type="password"
+                       name="admin_action_password"
+                       placeholder="Action Password"
+                       required>
+
+                <!-- REACTIVATE -->
+                <button type="submit"
+                        name="action"
+                        value="reactivate">
+                    Reactivate
+                </button>
+
+                <!-- PERMANENT DELETE -->
+                <button type="submit"
+                        name="action"
+                        value="delete"
+                        onclick="return confirm('This will permanently delete the subject. Continue?');">
+                    Delete Permanently
+                </button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>No inactive subjects.</p>
+{% endif %}
+
+
+{% endblock %}

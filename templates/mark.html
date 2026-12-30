@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Smart Attendance Portal</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+min-height:100vh;
+background:linear-gradient(135deg,#eef2ff,#dbeafe,#eff6ff);
+display:flex;
+justify-content:center;
+align-items:center;
+padding:15px;
+}
+
+/* =========================
+MAIN CONTAINER
+========================= */
+
+.container{
+width:100%;
+max-width:650px;
+}
+
+/* =========================
+TITLE
+========================= */
+
+.top-title{
+text-align:center;
+margin-bottom:18px;
+}
+
+.top-title h1{
+font-size:30px;
+font-weight:700;
+color:#0f172a;
+margin-bottom:5px;
+}
+
+.top-title p{
+font-size:14px;
+color:#64748b;
+}
+
+/* =========================
+CARD
+========================= */
+
+.card{
+background:#fff;
+border-radius:26px;
+padding:22px;
+box-shadow:
+0 10px 30px rgba(0,0,0,0.08);
+}
+
+/* =========================
+TOP INFO BOX
+========================= */
+
+.info-box{
+background:linear-gradient(135deg,#3b82f6,#4f46e5);
+border-radius:22px;
+padding:20px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+color:white;
+gap:15px;
+margin-bottom:22px;
+flex-wrap:wrap;
+}
+
+.info-left{
+display:flex;
+align-items:center;
+gap:15px;
+}
+
+.icon-box{
+width:72px;
+height:72px;
+border-radius:18px;
+background:rgba(255,255,255,0.15);
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:32px;
+}
+
+.info-details p{
+margin-bottom:6px;
+font-size:15px;
+}
+
+.timer{
+text-align:center;
+}
+
+.timer h2{
+font-size:13px;
+font-weight:400;
+margin-bottom:6px;
+}
+
+.timer span{
+font-size:36px;
+font-weight:700;
+}
+
+/* =========================
+ALERT MESSAGE
+========================= */
+
+.message-box{
+display:none;
+padding:14px;
+border-radius:14px;
+margin-bottom:18px;
+font-size:14px;
+font-weight:600;
+}
+
+.success{
+background:#dcfce7;
+color:#166534;
+border:1px solid #86efac;
+}
+
+.error{
+background:#fee2e2;
+color:#991b1b;
+border:1px solid #fca5a5;
+}
+
+/* =========================
+FORM
+========================= */
+
+.form-group{
+margin-bottom:18px;
+}
+
+label{
+display:block;
+margin-bottom:8px;
+font-size:15px;
+font-weight:600;
+color:#111827;
+}
+
+input{
+width:100%;
+height:54px;
+border:1.5px solid #dbe2ea;
+border-radius:14px;
+padding:0 16px;
+font-size:16px;
+background:#f8fafc;
+transition:0.3s;
+}
+
+input:focus{
+outline:none;
+border-color:#4f46e5;
+background:white;
+box-shadow:0 0 0 4px rgba(79,70,229,0.08);
+}
+
+/* =========================
+CAPTCHA
+========================= */
+
+.captcha-box{
+background:#f1f5f9;
+padding:16px;
+border-radius:14px;
+font-size:28px;
+font-weight:700;
+color:#2563eb;
+margin-bottom:10px;
+}
+
+/* =========================
+BUTTON
+========================= */
+
+button{
+width:100%;
+height:56px;
+border:none;
+border-radius:16px;
+background:linear-gradient(135deg,#2563eb,#4f46e5);
+color:white;
+font-size:18px;
+font-weight:600;
+cursor:pointer;
+transition:0.3s;
+margin-top:8px;
+}
+
+button:hover{
+transform:translateY(-2px);
+box-shadow:0 10px 20px rgba(79,70,229,0.25);
+}
+
+button:disabled{
+opacity:0.6;
+cursor:not-allowed;
+}
+
+/* =========================
+LINKS
+========================= */
+
+.bottom-links{
+margin-top:15px;
+text-align:right;
+}
+
+.bottom-links a{
+text-decoration:none;
+font-size:14px;
+font-weight:500;
+color:#2563eb;
+}
+
+/* =========================
+EXPIRED
+========================= */
+
+.expired{
+display:none;
+margin-top:18px;
+padding:14px;
+border-radius:12px;
+background:#fee2e2;
+color:#991b1b;
+font-weight:600;
+}
+
+/* =========================
+FOOTER
+========================= */
+
+.footer{
+text-align:center;
+margin-top:18px;
+font-size:13px;
+color:#64748b;
+}
+
+/* =========================
+MOBILE
+========================= */
+
+@media(max-width:768px){
+
+.top-title h1{
+font-size:24px;
+}
+
+.card{
+padding:16px;
+}
+
+.info-box{
+flex-direction:column;
+align-items:flex-start;
+}
+
+.timer{
+width:100%;
+text-align:left;
+}
+
+.timer span{
+font-size:30px;
+}
+
+.icon-box{
+width:60px;
+height:60px;
+font-size:26px;
+}
+
+.info-details p{
+font-size:14px;
+}
+
+input{
+height:50px;
+font-size:15px;
+}
+
+button{
+height:52px;
+font-size:17px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="top-title">
+<h1>Mark Your Attendance</h1>
+<p>Secure smart attendance portal</p>
+</div>
+
+<div class="card">
+
+<!-- TOP INFO -->
+
+<div class="info-box">
+
+<div class="info-left">
+
+<div class="icon-box">
+🎓
+</div>
+
+<div class="info-details">
+<p><strong>Class:</strong> {{ class_code }}</p>
+<p><strong>Subject:</strong> {{ class_name }}</p>
+<p><strong>Session:</strong> {{ session_type }}</p>
+</div>
+
+</div>
+
+<div class="timer">
+<h2>Attendance closes in</h2>
+<span id="countdown">--:--</span>
+</div>
+
+</div>
+
+<!-- MESSAGE -->
+
+<div id="messageBox" class="message-box"></div>
+
+<!-- FORM -->
+
+<form method="post" action="/mark" id="attendanceForm" autocomplete="off">
+
+<div class="form-group">
+<label>Enrollment Number</label>
+
+<input
+type="text"
+id="roll"
+name="roll"
+placeholder="e.g. Y23120001"
+required
+autocomplete="off"
+>
+</div>
+
+<div class="form-group">
+<label>Password</label>
+
+<input
+type="password"
+id="password"
+name="password"
+placeholder="Your portal password"
+required
+>
+</div>
+
+<div class="form-group">
+
+<label>CAPTCHA</label>
+
+<div class="captcha-box">
+{{ captcha }} =
+</div>
+
+<input
+type="text"
+id="captcha"
+name="captcha"
+placeholder="Enter answer"
+required
+autocomplete="off"
+>
+
+</div>
+
+<input type="hidden" name="session_id" value="{{ session_id }}">
+<input type="hidden" name="fingerprint" id="fingerprint">
+
+<button type="submit" id="submitBtn" disabled>
+Mark Attendance
+</button>
+
+</form>
+
+<div class="bottom-links">
+<a href="/student/forgot_password">
+Forgot Password?
+</a>
+</div>
+
+<div id="expiredMsg" class="expired">
+Attendance is closed. Please contact your teacher.
+</div>
+
+</div>
+
+<div class="footer">
+© Dr. Pangambam Sendash Singh & Hafeez K H
+</div>
+
+</div>
+
+<script>
+
+/* =========================
+COUNTDOWN TIMER
+========================= */
+
+let remaining={{ remaining }};
+
+const countdownEl=document.getElementById("countdown");
+const submitBtn=document.getElementById("submitBtn");
+const expiredMsg=document.getElementById("expiredMsg");
+const form=document.getElementById("attendanceForm");
+
+const timer=setInterval(()=>{
+
+if(remaining<=0){
+
+clearInterval(timer);
+
+countdownEl.textContent="00:00";
+
+submitBtn.disabled=true;
+
+form.style.display="none";
+
+expiredMsg.style.display="block";
+
+return;
+
+}
+
+const minutes=Math.floor(remaining/60);
+
+const seconds=remaining%60;
+
+countdownEl.textContent=
+String(minutes).padStart(2,"0")+":"+
+String(seconds).padStart(2,"0");
+
+remaining--;
+
+},1000);
+
+
+/* =========================
+BROWSER FINGERPRINT
+========================= */
+
+async function generateFingerprint(){
+
+const fpData={
+
+lang:navigator.language,
+platform:navigator.platform,
+timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,
+screen:screen.width+"x"+screen.height,
+colorDepth:screen.colorDepth,
+hardware:navigator.hardwareConcurrency||"unknown"
+
+};
+
+const data=JSON.stringify(fpData);
+
+let fingerprint="";
+
+try{
+
+if(window.crypto && crypto.subtle){
+
+const hashBuffer=await crypto.subtle.digest(
+"SHA-256",
+new TextEncoder().encode(data)
+);
+
+const hashArray=Array.from(new Uint8Array(hashBuffer));
+
+fingerprint=hashArray
+.map(b=>b.toString(16).padStart(2,"0"))
+.join("");
+
+}else{
+
+throw "crypto.subtle not available";
+
+}
+
+}catch(e){
+
+fingerprint=btoa(unescape(encodeURIComponent(data)));
+
+}
+
+document.getElementById("fingerprint").value=fingerprint;
+
+submitBtn.disabled=false;
+
+}
+
+generateFingerprint();
+
+
+/* =========================
+MESSAGE ALERT
+========================= */
+
+function showMessage(message,type){
+
+const box=document.getElementById("messageBox");
+
+box.style.display="block";
+
+box.className="message-box "+type;
+
+box.innerHTML=message;
+
+}
+
+
+/* =========================
+FORM SUBMIT
+========================= */
+
+form.addEventListener("submit",function(e){
+
+const roll=document.getElementById("roll").value.trim();
+
+const password=document.getElementById("password").value.trim();
+
+const captcha=document.getElementById("captcha").value.trim();
+
+if(roll===""){
+
+e.preventDefault();
+
+showMessage("❌ Please enter enrollment number","error");
+
+return;
+
+}
+
+if(password===""){
+
+e.preventDefault();
+
+showMessage("❌ Please enter password","error");
+
+return;
+
+}
+
+if(captcha===""){
+
+e.preventDefault();
+
+showMessage("❌ Please solve captcha","error");
+
+return;
+
+}
+
+/* Optional Loading Message */
+
+showMessage("⏳ Verifying attendance request...","success");
+
+});
+
+</script>
+
+</body>
+</html>

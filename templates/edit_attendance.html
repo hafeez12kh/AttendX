@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Modify Attendance{% endblock %}
+
+{% block content %}
+
+<h3>Modify Attendance</h3>
+
+<p>
+    <strong>Date:</strong> {{ date }} <br>
+    <strong>Session Type:</strong> {{ session_type }}
+</p>
+
+<hr>
+
+<!-- ========================= -->
+<!-- 🔵 FORM 1: SESSION SELECT -->
+<!-- ========================= -->
+
+<form method="post" action="/attendance/edit">
+
+    <input type="hidden" name="class_id" value="{{ class_id }}">
+    <input type="hidden" name="date" value="{{ date }}">
+    <input type="hidden" name="session_type" value="{{ session_type }}">
+
+    <div class="card" style="max-width: 500px; margin-bottom:20px; padding:15px;">
+        <label><strong>Select Session to Modify</strong></label><br><br>
+
+        {% if sessions %}
+        <select name="session_id" class="modern-select"
+                onchange="this.form.submit()"
+                style="width:100%; padding:8px;">
+
+            {% for s in sessions %}
+                <option value="{{ s.id }}"
+                    {% if s.id == selected_session_id %}selected{% endif %}>
+                    {{ s.session_type }} |
+                    Started at {{ (s.expires_at - timedelta(minutes=20)).strftime('%I:%M %p') }}
+                </option>
+            {% endfor %}
+
+        </select>
+        {% else %}
+            <p style="color:red;">No session found for this date.</p>
+        {% endif %}
+
+    </div>
+
+</form>
+
+<!-- ========================= -->
+<!-- 🔵 FORM 2: UPDATE ATTENDANCE -->
+<!-- ========================= -->
+
+<form method="post" action="/attendance/update">
+
+    <input type="hidden" name="class_id" value="{{ class_id }}">
+    <input type="hidden" name="date" value="{{ date }}">
+    <input type="hidden" name="session_type" value="{{ session_type }}">
+    <input type="hidden" name="session_id" value="{{ selected_session_id }}">
+
+    <div class="card" style="padding:15px;">
+
+        <table width="100%" cellpadding="8" cellspacing="0"
+               style="border-collapse: collapse;">
+
+            <thead>
+                <tr style="border-bottom: 1px solid #999;">
+                    <th align="left">Roll</th>
+                    <th align="left">Present</th>
+                </tr>
+            </thead>
+
+            <tbody>
+            {% for s in students %}
+                <tr style="border-bottom: 1px solid #ddd;">
+                    <td>{{ s.roll }}</td>
+                    <td>
+                        <input type="checkbox"
+                               name="present_{{ s.id }}"
+                               {% if s.id in present %}checked{% endif %}>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <br>
+
+    <div class="card" style="max-width: 500px; padding:15px;">
+        <label><strong>Reason for modification</strong></label><br>
+        <input type="text"
+               name="reason"
+               required
+               style="width: 100%; padding:8px;"><br><br>
+
+      <label><strong>Teacher Password</strong></label>
+<input type="password" name="teacher_password" required>
+
+        <button type="submit"
+                style="padding:10px 20px; background:#2a4365; color:white; border:none; border-radius:5px;">
+            Save Changes
+        </button>
+    </div>
+
+</form>
+
+{% endblock %}

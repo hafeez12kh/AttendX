@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- =====================================================
+     PAGE TITLE
+===================================================== -->
+
+<div class="page-header">
+
+    <h2>
+        🤖 AI Attendance Analysis
+    </h2>
+
+    <p>
+        Intelligent student attendance monitoring system
+    </p>
+
+</div>
+
+<!-- =====================================================
+     STATS CARDS
+===================================================== -->
+
+<div class="stats-grid">
+
+    <!-- TOTAL -->
+
+    <div class="stat-card">
+
+        <div class="stat-icon">
+
+            📊
+
+        </div>
+
+        <div>
+
+            <h3>
+                {{ total }}
+            </h3>
+
+            <p>
+                Total Records
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- HIGH -->
+
+    <div class="stat-card">
+
+        <div class="stat-icon danger-icon">
+
+            🚨
+
+        </div>
+
+        <div>
+
+            <h3>
+                {{ high }}
+            </h3>
+
+            <p>
+                High Risk
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- MEDIUM -->
+
+    <div class="stat-card">
+
+        <div class="stat-icon warning-icon">
+
+            ⚠
+
+        </div>
+
+        <div>
+
+            <h3>
+                {{ medium }}
+            </h3>
+
+            <p>
+                Medium Risk
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- SAFE -->
+
+    <div class="stat-card">
+
+        <div class="stat-icon success-icon">
+
+            ✅
+
+        </div>
+
+        <div>
+
+            <h3>
+                {{ safe }}
+            </h3>
+
+            <p>
+                Safe Students
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- INSUFFICIENT -->
+
+    <div class="stat-card">
+
+        <div class="stat-icon neutral-icon">
+
+            ℹ
+
+        </div>
+
+        <div>
+
+            <h3>
+                {{ insufficient }}
+            </h3>
+
+            <p>
+                Insufficient Data
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- =====================================================
+     MAIN TABLE CARD
+===================================================== -->
+
+<div class="dashboard-card">
+
+    <div class="card-header">
+
+        <h3>
+            AI Analysis Results
+        </h3>
+
+    </div>
+
+    <div class="table-container">
+
+        <table class="modern-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>
+                        Roll
+                    </th>
+
+                    <th>
+                        Subject
+                    </th>
+
+                    <th>
+                        Teacher
+                    </th>
+
+                    <th>
+                        Score
+                    </th>
+
+                    <th>
+                        Status
+                    </th>
+
+                    <th>
+                        Reasons
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+            {% if results|length == 0 %}
+
+                <tr>
+
+                    <td colspan="6">
+
+                        No AI analysis data available
+
+                    </td>
+
+                </tr>
+
+            {% else %}
+
+                {% for r in results %}
+
+                <tr>
+
+                    <td class="roll-cell">
+
+                        {{ r.roll }}
+
+                    </td>
+
+                    <td>
+
+                        {{ r.class_name }}
+
+                    </td>
+
+                    <td>
+
+                        {{ r.teacher_name }}
+
+                    </td>
+
+                    <td>
+
+                        <span class="score-pill">
+
+                            {{ r.score }}
+
+                        </span>
+
+                    </td>
+
+                    <td>
+
+                        {% if r.status == 'High Risk' %}
+
+                            <span class="status-pill danger">
+
+                                🚨 High Risk
+
+                            </span>
+
+                        {% elif r.status == 'Medium Risk' %}
+
+                            <span class="status-pill warning">
+
+                                ⚠ Medium Risk
+
+                            </span>
+
+                        {% elif r.status == 'Insufficient Data' %}
+
+                            <span class="status-pill neutral">
+
+                                ℹ Insufficient
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="status-pill success">
+
+                                ✅ Safe
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {{ r.reasons }}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            {% endif %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

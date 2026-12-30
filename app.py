@@ -36,6 +36,7 @@ from flask_limiter.util import get_remote_address
 from logging.handlers import TimedRotatingFileHandler
 
 import qrcode
+from markupsafe import escape
 from io import BytesIO
 from PIL import Image
 import math
@@ -1370,10 +1371,10 @@ def search_student():
 
                     cls = Class.query.get(a.class_id)
 
-                    if cls and cls.name not in subject_names:
+                    if cls and escape(cls.name) not in subject_names:
 
                         subject_names.append(
-                            cls.name
+                            escape(cls.name)
                         )
 
                 # =========================
@@ -1399,12 +1400,13 @@ def search_student():
                     attended / total_sessions * 100
                 ) if total_sessions else 0
 
+                # The dashboards show these values as HTML, so escape them.
                 result.append({
 
-                    "roll": s.roll,
+                    "roll": escape(s.roll),
 
                     "program":
-                    program.name if program else "N/A",
+                    escape(program.name) if program else "N/A",
 
                     "subjects":
                     subject_names if subject_names else [],
@@ -1768,7 +1770,7 @@ def import_students():
                     program = Program.query.filter_by(code=program_code).first()
 
                     if not program:
-                        errors.append(f"{roll}: unknown program code '{program_code}'")
+                        errors.append(f"{escape(roll)}: unknown program code '{escape(program_code)}'")
                         skipped += 1
                         continue
 
@@ -1812,7 +1814,7 @@ def import_students():
 
                 except Exception as e:
 
-                    errors.append(f"Row {idx}: {str(e)}")
+                    errors.append(f"Row {idx}: {escape(str(e))}")
                     skipped += 1
 
         # -------------------------
@@ -1822,7 +1824,7 @@ def import_students():
             db.session.commit()
         except Exception as e:
             db.session.rollback()
-            return render_message(f"Import failed: {str(e)}")
+            return render_message(f"Import failed: {escape(str(e))}")
 
         # -------------------------
         # RESULT MESSAGE

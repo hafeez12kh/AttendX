@@ -862,7 +862,7 @@ canvas{
 
         font-size:24px;
 
-        color:#2563eb;
+        color:#2563eb !important;
     }
 
     .nav-links{

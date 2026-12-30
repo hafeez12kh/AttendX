@@ -65,6 +65,22 @@ Password-reset emails need a Gmail address and app password in `.env`. Without t
 
 To try the student import, add a program with the code `DEMO`, then upload `sample_students.csv`. Its students are made up. Importing a student again updates their details but keeps their password.
 
+## Host an online demo
+
+`demo.py` runs the full AttendX app with made-up students in its own SQLite database. Visitors can try every role. The data is rebuilt after 15 quiet minutes, and the demo never uses your `.env` or real data. To try it on your computer:
+
+```bash
+flask --app demo run
+```
+
+To host it on Render's free plan, create a Blueprint from this repository. `render.yaml` has all the settings. A free service sleeps when nobody visits, so the first page can take a minute or more to open.
+
+The demo differs from a normal installation in three ways:
+
+- It can't check the classroom Wi-Fi, so visitors can mark attendance from anywhere. Don't use it for real classes.
+- It shows password-reset emails on the page instead of sending them.
+- The three logins on the login page keep their passwords.
+
 ## Credits
 
 © Dr. Pangambam Sendash Singh & Hafeez K H

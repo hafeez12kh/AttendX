@@ -144,6 +144,17 @@ body{
     margin-bottom:40px;
 }
 
+.demo-note{
+    background:#eff6ff;
+    border:1px solid #bfdbfe;
+    border-radius:12px;
+    color:#1e3a5f;
+    font-size:14px;
+    line-height:1.7;
+    margin:-16px 0 28px;
+    padding:12px 16px;
+}
+
 /* =========================
    INPUTS
 ========================= */
@@ -445,6 +456,17 @@ body{
             <div class="login-subtitle">
                 Login to continue to AttendX University Portal
             </div>
+
+            {% if config.DEMO %}
+            <div class="demo-note">
+                <strong>Live demo with made-up students</strong><br>
+                HOD: <code>hod</code> / <code>demo-hod</code><br>
+                Teacher: <code>teacher</code> / <code>demo-teacher</code><br>
+                Student: <code>DEMO001</code> / <code>demo-student</code><br>
+                Admin action password: <code>demo-admin</code><br>
+                Please don't enter real details. Changes are cleared after 15 quiet minutes.
+            </div>
+            {% endif %}
 
             <!-- FORM -->
 

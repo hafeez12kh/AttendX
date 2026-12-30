@@ -26,10 +26,13 @@
 
 <div class="card" style="max-width: 520px;">
     <strong>Required CSV Format</strong>
-    <pre>roll,password,class_id</pre>
+    <pre>name,roll,password,email,program_code</pre>
     <small>
-        Ensure <code>class_id</code> matches an existing class ID in the system.
+        Ensure <code>program_code</code> matches an existing program in the system.
     </small>
+    {% if config.DEMO %}
+    <p><a href="/demo/students.csv">Download a sample file</a></p>
+    {% endif %}
 </div>
 
 {% endblock %}

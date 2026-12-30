@@ -1,0 +1,12 @@
+# Runs the AttendX demo on Render's free plan. See "Host an online demo" in README.md.
+services:
+  - type: web
+    name: attendx
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt gunicorn==27.0.1
+    startCommand: gunicorn demo:application --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.4
